@@ -196,7 +196,7 @@ claude
               <svg aria-hidden="true" viewBox="0 0 16 16" class="h-4 w-4 text-ink-mute" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8" /></svg>
               기존 키워드 검색
             </h4>
-            <ul class="bullets mt-3 space-y-2 text-sm text-ink-soft">
+            <ul class="bullets mt-3 space-y-2 text-base text-ink-soft">
               <li>정확한 단어가 일치해야만 검색</li>
               <li>"auth"로 검색하면 "authentication"은 못 찾음</li>
               <li>전체 코드베이스를 컨텍스트에 로드</li>
@@ -209,7 +209,7 @@ claude
               <svg aria-hidden="true" viewBox="0 0 16 16" class="h-4 w-4 text-enter" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.5 3 3 7-7" /></svg>
               RAG 의미론적 검색
             </h4>
-            <ul class="bullets bullets-light mt-3 space-y-2 text-sm text-mod-legend">
+            <ul class="bullets bullets-light mt-3 space-y-2 text-base text-mod-legend">
               <li>의미가 유사하면 모두 검색</li>
               <li>"로그인 로직"으로 auth 관련 코드 찾기</li>
               <li>필요한 부분만 선택적 로드</li>
@@ -222,10 +222,10 @@ claude
         <h3 class="section-title">활용 예시</h3>
         <ul class="space-y-4">
           <li v-for="q in ragQueries" :key="q.query" class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-            <span class="key key-mod legend shrink-0 self-start px-2.5 py-1 !text-[11px] text-enter [--travel:2px]">Query</span>
+            <span class="key key-mod legend shrink-0 self-start px-2.5 py-1 !text-sm text-enter [--travel:2px]">Query</span>
             <span>
               <span class="block font-semibold text-ink">"{{ q.query }}"</span>
-              <span class="mt-1 block text-[15px] text-ink-soft">→ {{ q.result }}</span>
+              <span class="mt-1 block text-[0.9375rem] text-ink-soft">→ {{ q.result }}</span>
             </span>
           </li>
         </ul>
@@ -262,8 +262,8 @@ claude
         <div class="spec">
           <div v-for="cmd in slashCommands" :key="cmd.name">
             <h4 class="flex flex-wrap items-center gap-3">
-              <code class="key key-mod legend px-2.5 py-1 !text-[12.5px] !normal-case !tracking-normal [--travel:2px]">{{ cmd.name }}</code>
-              <span class="text-[15px]">{{ cmd.title }}</span>
+              <code class="key key-mod legend px-2.5 py-1 !text-sm !normal-case !tracking-normal [--travel:2px]">{{ cmd.name }}</code>
+              <span class="text-[0.9375rem]">{{ cmd.title }}</span>
             </h4>
             <p class="mt-2">{{ cmd.detail }}</p>
           </div>
@@ -284,7 +284,7 @@ claude
         <h3 class="section-title">사용 가능한 Hooks</h3>
         <div class="spec sm:grid-cols-2">
           <div v-for="hook in hooks" :key="hook.name">
-            <h4><code class="text-[14px] text-mod">{{ hook.name }}</code></h4>
+            <h4><code class="text-sm text-mod">{{ hook.name }}</code></h4>
             <p>{{ hook.when }}</p>
             <ul class="bullets mt-2 space-y-1">
               <li v-for="item in hook.items" :key="item">{{ item }}</li>
@@ -293,7 +293,7 @@ claude
         </div>
 
         <h3 class="section-title">Hooks의 이점</h3>
-        <ul class="space-y-3 text-[16px] text-ink-soft">
+        <ul class="space-y-3 text-base text-ink-soft">
           <li v-for="b in hookBenefits" :key="b.title" class="flex items-start gap-3">
             <svg aria-hidden="true" viewBox="0 0 16 16" class="mt-1 h-4 w-4 shrink-0 text-mod" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.5 3 3 7-7" /></svg>
             <span><strong class="font-semibold text-ink">{{ b.title }}:</strong> {{ b.body }}</span>
@@ -336,7 +336,7 @@ claude
         <div class="grid gap-x-8 gap-y-6 rounded-xl bg-case px-5 py-6 sm:grid-cols-2">
           <div v-for="group in templateContents" :key="group.title">
             <h4 class="font-semibold text-ink">{{ group.title }}</h4>
-            <ul class="bullets mt-2 space-y-1 text-sm text-ink-soft">
+            <ul class="bullets mt-2 space-y-1 text-base text-ink-soft">
               <li v-for="item in group.items" :key="item">{{ item }}</li>
             </ul>
           </div>
@@ -364,7 +364,7 @@ claude
           </div>
           <div class="flex flex-col gap-4 sm:flex-row md:flex-col">
             <router-link to="/" class="key key-enter min-h-[56px] px-6 text-base font-bold">처음부터 다시 보기</router-link>
-            <a :href="SOURCE_URL" target="_blank" rel="noopener" class="key min-h-[52px] px-6 text-[15px]">원본 블로그 방문</a>
+            <a :href="SOURCE_URL" target="_blank" rel="noopener" class="key min-h-[52px] px-6 text-[0.9375rem]">원본 블로그 방문</a>
           </div>
         </div>
       </section>

@@ -37,12 +37,19 @@
   }
   body {
     @apply bg-case text-ink font-sans antialiased;
-    font-feature-settings: 'ss06', 'tnum' 0;
+    /* 'tnum' is off by default; forcing it off here would override every tabular-nums below. */
+    font-feature-settings: 'ss06';
+    line-height: 1.6;
     word-break: keep-all;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+  /* Hangul line breaking: never split a Korean word, still wrap long URLs. */
+  h1, h2, h3, h4, h5, h6, p, li, dt, dd, a, button, nav, label, summary, figcaption {
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
   #app {
-    @apply min-h-screen;
+    min-height: 100dvh;
   }
   ::selection {
     background: var(--enter);
@@ -50,7 +57,7 @@
   }
   :focus-visible {
     outline: 2px solid var(--mod);
-    outline-offset: 3px;
+    outline-offset: 2px;
     border-radius: 6px;
   }
   a {
@@ -89,6 +96,16 @@
   }
   .key:hover {
     background: #ffffff;
+  }
+  /* Every pressable key meets the 44px target floor. */
+  /* :where() keeps specificity at one class so min-h-[..] utilities still win. */
+  :where(a, button).key {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+  /* Command names drawn as keys are content: keep them selectable and copyable. */
+  code.key {
+    user-select: text;
   }
   .key:active,
   .key[aria-pressed='true'],
@@ -141,7 +158,8 @@
 
   /* Small legend printed in a keycap's top-left corner. */
   .legend {
-    @apply font-mono text-[11px] font-medium uppercase tracking-[0.08em];
+    @apply font-mono text-sm font-medium uppercase tracking-[0.04em];
+    font-variant-numeric: tabular-nums;
   }
 
   /* The reading sheet: one surface per topic, no nested cards. */
@@ -164,15 +182,15 @@
     @apply bg-alpha p-5;
   }
   .spec h4 {
-    @apply font-semibold text-ink mb-1.5 text-[15px];
+    @apply font-semibold text-ink mb-1.5 text-[1.0625rem];
   }
   .spec p,
   .spec li {
-    @apply text-sm leading-relaxed text-ink-soft;
+    @apply text-base leading-relaxed text-ink-soft;
   }
 
   .prose-ko {
-    @apply max-w-measure text-[16.5px] leading-[1.8] text-ink-soft;
+    @apply max-w-measure text-[1.0625rem] leading-[1.8] text-ink-soft;
   }
 
   .section-title {
@@ -180,7 +198,8 @@
   }
 
   .inline-code {
-    @apply rounded-md bg-case px-1.5 py-0.5 text-[0.88em] text-mod;
+    @apply rounded-md bg-case px-1.5 py-0.5 text-mod;
+    font-size: max(0.875rem, 0.9em);
   }
 
   .bullets > li {
@@ -199,6 +218,7 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+    transform: none !important;
   }
 }
 

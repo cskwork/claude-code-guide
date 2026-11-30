@@ -54,9 +54,9 @@ function confirmReset() {
 <template>
   <div>
     <!-- Hero -->
-    <section class="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16 lg:px-8 lg:pb-24 lg:pt-16">
+    <section class="grid items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16 lg:px-8 lg:pb-24 lg:pt-16">
       <div>
-        <h1 class="text-[40px] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink sm:text-6xl lg:text-[72px]">
+        <h1 class="text-[2.5rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink sm:text-6xl lg:text-[4.5rem]">
           Claude Code로
           <span class="whitespace-nowrap"><mark class="rounded-lg bg-enter px-2 text-mod">생산성 5배</mark></span>
           올리기
@@ -76,7 +76,7 @@ function confirmReset() {
             :href="SOURCE_URL"
             target="_blank"
             rel="noopener"
-            class="key min-h-[52px] px-5 text-[15px]"
+            class="key min-h-[52px] px-5 text-[0.9375rem]"
           >
             원본 블로그 보기
             <svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h7v7M13 3 4 12" /></svg>
@@ -86,7 +86,7 @@ function confirmReset() {
 
         <dl class="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-case-line sm:grid-cols-4">
           <div v-for="stat in stats" :key="stat.label" class="bg-case px-4 py-4">
-            <dt class="text-[13px] text-ink-mute">{{ stat.label }}</dt>
+            <dt class="text-sm text-ink-mute">{{ stat.label }}</dt>
             <dd class="mt-1 text-xl font-bold tracking-[-0.02em] text-ink tabular-nums">{{ stat.value }}</dd>
           </div>
         </dl>
@@ -108,7 +108,7 @@ function confirmReset() {
     </section>
 
     <!-- Roadmap keyboard -->
-    <section aria-labelledby="roadmap-title" class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section aria-labelledby="roadmap-title" class="px-4 sm:px-6 lg:px-8">
       <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 id="roadmap-title" class="text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">단계별 학습 로드맵</h2>
@@ -129,7 +129,7 @@ function confirmReset() {
           >
             <span class="flex w-full items-center justify-between">
               <span class="legend text-enter">STEP {{ part.n }}</span>
-              <span class="text-xs font-normal text-mod-legend tabular-nums">{{ progress.doneInPart(part.id) }}/{{ part.topics.length }} 완료</span>
+              <span class="text-sm font-normal text-mod-legend tabular-nums">{{ progress.doneInPart(part.id) }}/{{ part.topics.length }} 완료</span>
             </span>
             <span>
               <span class="block text-xl font-bold leading-snug tracking-[-0.02em]">Part {{ part.n }}: {{ part.title }}</span>
@@ -151,7 +151,7 @@ function confirmReset() {
               <span class="legend text-ink-mute">{{ part.n }}.{{ i + 1 }}</span>
               <svg v-if="progress.isDone(part.id, topic.id)" viewBox="0 0 16 16" class="h-4 w-4 text-mod" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="완료"><path d="m3 8.5 3 3 7-7" /></svg>
             </span>
-            <span class="text-[15px] font-bold leading-snug tracking-[-0.01em]">{{ topic.title }}</span>
+            <span class="text-[0.9375rem] font-bold leading-snug tracking-[-0.01em]">{{ topic.title }}</span>
             <span
               v-if="isLast(part.id, topic.id)"
               class="homing"
@@ -163,13 +163,13 @@ function confirmReset() {
       </div>
       <p class="mt-4 text-sm text-ink-mute">
         노란 돌기는 마지막으로 본 주제, 체크는 완료로 표시한 주제입니다. 기록은 이 브라우저에만 저장됩니다.
-        <button v-if="hasProgress" type="button" class="ml-1 rounded underline decoration-case-line underline-offset-4 hover:text-ink hover:decoration-ink" @click="confirmReset">기록 초기화</button>
+        <button v-if="hasProgress" type="button" class="ml-1 inline-flex min-h-[44px] items-center rounded underline decoration-case-line underline-offset-4 hover:text-ink hover:decoration-ink" @click="confirmReset">기록 초기화</button>
       </p>
     </section>
 
     <!-- Why -->
     <section aria-labelledby="why-title" class="mt-24 bg-mod text-alpha">
-      <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
+      <div class="px-4 py-20 sm:px-6 lg:px-8">
         <h2 id="why-title" class="max-w-2xl text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">Claude Code를 배워야 하는 이유</h2>
         <div class="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
           <div v-for="b in benefits" :key="b.title" class="border-t border-white/15 pt-6">
@@ -182,7 +182,7 @@ function confirmReset() {
     </section>
 
     <!-- Getting started -->
-    <section aria-labelledby="start-title" class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
+    <section aria-labelledby="start-title" class="px-4 py-20 sm:px-6 lg:px-8">
       <div class="sheet grid gap-8 px-6 py-10 sm:px-12 sm:py-14 md:grid-cols-[1fr_auto] md:items-center">
         <div>
           <h2 id="start-title" class="text-3xl font-extrabold tracking-[-0.03em] text-ink">지금 바로 시작하세요</h2>

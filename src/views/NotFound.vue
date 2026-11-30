@@ -3,7 +3,7 @@ import { parts } from '../data/curriculum.js'
 </script>
 
 <template>
-  <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_420px] lg:px-8 lg:py-24">
+  <div class="grid items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_420px] lg:px-8 lg:py-24">
     <div>
       <h1 class="text-4xl font-extrabold leading-tight tracking-[-0.03em] text-ink sm:text-5xl">이 키는 비어 있습니다</h1>
       <p class="mt-4 max-w-measure text-lg leading-relaxed text-ink-soft">
@@ -15,7 +15,7 @@ import { parts } from '../data/curriculum.js'
           v-for="p in parts"
           :key="p.id"
           :to="p.path"
-          class="key min-h-[52px] px-4 text-[15px]"
+          class="key min-h-[52px] px-4 text-[0.9375rem]"
         ><span class="legend text-ink-mute">{{ p.n }}</span>{{ p.title }}</router-link>
       </div>
     </div>

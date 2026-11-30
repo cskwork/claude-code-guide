@@ -194,10 +194,10 @@ claude
       <h3 class="section-title">Conventional Commits</h3>
       <p class="prose-ko">Claude는 Conventional Commits 형식을 자동으로 따릅니다:</p>
       <div class="mt-5 rounded-xl bg-case px-5 py-5">
-        <code class="text-[15px] font-semibold text-mod">type(scope): subject</code>
-        <dl class="mt-4 grid gap-x-8 gap-y-2.5 text-[15px] sm:grid-cols-2">
+        <code class="text-[0.9375rem] font-semibold text-mod">type(scope): subject</code>
+        <dl class="mt-4 grid gap-x-8 gap-y-2.5 text-[0.9375rem] sm:grid-cols-2">
           <div v-for="c in commitTypes" :key="c.type" class="flex items-baseline gap-3">
-            <dt><code class="key legend min-w-[72px] px-2 py-1 !text-[12px] !normal-case [--travel:2px]">{{ c.type }}</code></dt>
+            <dt><code class="key legend min-w-[72px] px-2 py-1 !text-sm !normal-case [--travel:2px]">{{ c.type }}</code></dt>
             <dd class="text-ink-soft">{{ c.label }}</dd>
           </div>
         </dl>

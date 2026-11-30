@@ -100,7 +100,7 @@ claude -p "린트 에러를 모두 수정해줘" && git commit -am "fix: auto-fi
       <table class="w-full border-collapse text-left">
         <caption class="sr-only">사고 모드별 최대 토큰</caption>
         <thead>
-          <tr class="border-b border-case-line text-[13px] text-ink-mute">
+          <tr class="border-b border-case-line text-sm text-ink-mute">
             <th scope="col" class="py-2 pr-4 font-medium">모드</th>
             <th scope="col" class="hidden py-2 pr-4 font-medium sm:table-cell">용도</th>
             <th scope="col" class="w-[40%] py-2 pr-4 font-medium">사고 예산</th>
@@ -110,22 +110,22 @@ claude -p "린트 에러를 모두 수정해줘" && git commit -am "fix: auto-fi
         <tbody>
           <tr v-for="mode in thinkingModes" :key="mode.mode" class="border-b border-case-line/70 align-middle">
             <th scope="row" class="py-4 pr-4">
-              <code class="key legend whitespace-nowrap px-2.5 py-1.5 !text-[12.5px] !normal-case !tracking-normal [--travel:2px]">{{ mode.mode }}</code>
-              <span class="mt-1.5 block text-[13px] font-normal text-ink-mute sm:hidden">{{ mode.description }}</span>
+              <code class="key legend whitespace-nowrap px-2.5 py-1.5 !text-sm !normal-case !tracking-normal [--travel:2px]">{{ mode.mode }}</code>
+              <span class="mt-1.5 block text-sm font-normal text-ink-mute sm:hidden">{{ mode.description }}</span>
             </th>
-            <td class="hidden py-4 pr-4 text-[15px] text-ink-soft sm:table-cell">{{ mode.description }}</td>
+            <td class="hidden py-4 pr-4 text-[0.9375rem] text-ink-soft sm:table-cell">{{ mode.description }}</td>
             <td class="py-4 pr-4">
               <span class="block h-2.5 rounded-full bg-case">
                 <span class="block h-2.5 rounded-full bg-mod" :style="{ width: Math.max(4, (mode.value / 31999) * 100) + '%' }" />
               </span>
             </td>
-            <td class="py-4 text-right font-mono text-[14px] font-semibold tabular-nums text-ink">{{ mode.tokens }}</td>
+            <td class="py-4 text-right font-mono text-sm font-semibold tabular-nums text-ink">{{ mode.tokens }}</td>
           </tr>
         </tbody>
       </table>
 
       <h3 class="section-title">Extended Thinking이 필요한 경우</h3>
-      <ul class="bullets space-y-2.5 text-[16px] text-ink-soft">
+      <ul class="bullets space-y-2.5 text-base text-ink-soft">
         <li>복잡한 마이크로서비스 아키텍처 설계</li>
         <li>성능 최적화 알고리즘 분석 및 개선</li>
         <li>보안 취약점 심층 분석</li>

@@ -19,7 +19,7 @@ export default {
         mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', '"Pretendard Variable"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
       },
       maxWidth: {
-        measure: '42rem'
+        measure: '70ch'
       }
     },
   },

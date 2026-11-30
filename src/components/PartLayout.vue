@@ -42,6 +42,8 @@ function select(id, { focus = false, scroll = false } = {}) {
 }
 
 function onTabKeydown(event) {
+  // Korean IME: ignore keys while a Hangul syllable is being composed.
+  if (event.isComposing || event.keyCode === 229) return
   const ids = part.topics.map((t) => t.id)
   const i = ids.indexOf(active.value)
   const map = {
@@ -60,7 +62,7 @@ function onTabKeydown(event) {
 
 // Number keys 1-4 press the matching topic key, like a real keyboard row.
 function onGlobalKeydown(event) {
-  if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return
+  if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.keyCode === 229) return
   const t = event.target
   if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
   const n = Number(event.key)
@@ -78,16 +80,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 lg:px-8 lg:pt-14">
+  <div class="px-4 pb-24 pt-10 sm:px-6 lg:px-8 lg:pt-14">
     <!-- Header -->
     <header class="mb-10 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
       <div>
         <nav aria-label="현재 위치" class="mb-5 flex items-center gap-2 text-sm text-ink-mute">
-          <router-link to="/" class="rounded underline decoration-case-line hover:text-ink hover:decoration-ink">홈</router-link>
+          <router-link to="/" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded underline decoration-case-line hover:text-ink hover:decoration-ink">홈</router-link>
           <svg aria-hidden="true" viewBox="0 0 16 16" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 3 5 5-5 5" /></svg>
           <span aria-current="page" class="text-ink-soft">Part {{ part.n }}</span>
         </nav>
-        <h1 class="text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[56px]">
+        <h1 class="text-[2.125rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.5rem]">
           Part {{ part.n }}: {{ part.title }}
         </h1>
         <p class="mt-4 max-w-measure text-lg leading-relaxed text-ink-soft">{{ part.lede }}</p>
@@ -129,19 +131,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
         >
           <span class="flex w-full items-center justify-between">
             <span class="legend" :class="active === topic.id ? 'text-enter' : 'text-ink-mute'">{{ i + 1 }}</span>
-            <span v-if="progress.isDone(part.id, topic.id)" class="flex items-center gap-1 text-[11px] font-medium" :class="active === topic.id ? 'text-mod-legend' : 'text-ink-mute'">
+            <span v-if="progress.isDone(part.id, topic.id)" class="flex items-center gap-1 text-sm font-medium" :class="active === topic.id ? 'text-mod-legend' : 'text-ink-mute'">
               <svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.5 3 3 7-7" /></svg>
               완료
             </span>
           </span>
-          <span class="mt-2 text-[15px] font-bold leading-snug tracking-[-0.01em]">{{ topic.title }}</span>
+          <span class="mt-2 text-[0.9375rem] font-bold leading-snug tracking-[-0.01em]">{{ topic.title }}</span>
           <span
-            class="mt-1.5 hidden text-[13px] font-normal leading-snug lg:block"
+            class="mt-1.5 hidden text-sm font-normal leading-snug lg:block"
             :class="active === topic.id ? 'text-mod-legend' : 'text-ink-mute'"
           >{{ topic.summary }}</span>
         </button>
       </div>
-      <p class="mt-3 hidden px-1 text-xs text-ink-mute md:block">
+      <p class="mt-3 hidden px-1 text-sm text-ink-mute md:block">
         키보드 <kbd class="legend rounded bg-alpha px-1.5 py-0.5 text-ink">1</kbd>–<kbd class="legend rounded bg-alpha px-1.5 py-0.5 text-ink">{{ part.topics.length }}</kbd> 또는 방향키로 주제를 바꿀 수 있습니다.
       </p>
     </div>
@@ -155,14 +157,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
       tabindex="-1"
       class="sheet mt-6 px-5 py-8 sm:px-10 sm:py-12 focus:outline-none"
     >
-      <div :key="active" class="strike">
+      <div :key="active" class="strike mx-auto max-w-[96rem]">
         <slot :active="active" />
       </div>
 
       <div class="mt-12 flex flex-col gap-4 border-t border-case-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
-          class="key min-h-[48px] px-5 text-[15px]"
+          class="key min-h-[48px] px-5 text-[0.9375rem]"
           :aria-pressed="activeDone"
           @click="progress.toggleDone(part.id, active)"
         >
@@ -178,7 +180,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
         <button
           v-if="nextTopic"
           type="button"
-          class="key key-mod min-h-[48px] px-5 text-[15px]"
+          class="key key-mod min-h-[48px] px-5 text-[0.9375rem]"
           @click="goNextTopic"
         >
           다음 주제: {{ nextTopic.title }}
@@ -196,7 +198,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
     <nav aria-label="파트 이동" class="mt-14 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
       <router-link
         :to="prev ? prev.path : '/'"
-        class="key min-h-[52px] px-5 text-[15px]"
+        class="key min-h-[52px] px-5 text-[0.9375rem]"
       >
         <svg aria-hidden="true" viewBox="0 0 16 16" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13 8H3M7 4 3 8l4 4" /></svg>
         {{ prev ? `Part ${prev.n}: ${prev.title}` : '홈으로' }}
@@ -212,7 +214,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
       <router-link
         v-else
         to="/"
-        class="key min-h-[52px] px-5 text-[15px]"
+        class="key min-h-[52px] px-5 text-[0.9375rem]"
       >
         홈으로 돌아가기
       </router-link>

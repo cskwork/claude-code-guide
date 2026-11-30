@@ -120,7 +120,7 @@ claude --plan
       <ol class="mt-6 grid gap-3 sm:grid-cols-3">
         <li v-for="(t, i) in ['API 엔드포인트 개발', '해당 API의 테스트 코드 작성', '데이터베이스 마이그레이션 작업']" :key="t" class="rounded-xl bg-mod px-4 py-4 text-alpha">
           <span class="legend text-enter">터미널 {{ i + 1 }}</span>
-          <span class="mt-2 block text-[15px] font-semibold leading-snug">{{ t }}</span>
+          <span class="mt-2 block text-[0.9375rem] font-semibold leading-snug">{{ t }}</span>
         </li>
       </ol>
 
@@ -140,7 +140,7 @@ claude --plan
       <ol class="spec sm:grid-cols-2">
         <li v-for="(step, i) in tddSteps" :key="step.title">
           <h4 class="flex items-center gap-2.5">
-            <span class="key key-mod legend h-7 w-7 !text-[12px] text-enter [--travel:2px]">{{ i + 1 }}</span>
+            <span class="key key-mod legend h-7 w-7 !text-sm text-enter [--travel:2px]">{{ i + 1 }}</span>
             {{ step.title }}
           </h4>
           <p class="mt-2">{{ step.body }}</p>
