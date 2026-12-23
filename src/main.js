@@ -7,4 +7,5 @@ import router from './router'
 
 const app = createApp(App)
 app.use(router)
-app.mount('#app')
+// Wait for the first route so a deep link does not render the home page first.
+router.isReady().then(() => app.mount('#app'))

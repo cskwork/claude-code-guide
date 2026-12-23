@@ -1,14 +1,38 @@
 <script setup>
-import { ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { parts, SITE_NAME, SOURCE_URL } from './data/curriculum.js'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { parts, tools, SITE_NAME, SOURCE_URL } from './data/curriculum.js'
 import { useProgress } from './composables/useProgress.js'
 
 const route = useRoute()
+const router = useRouter()
 const progress = useProgress()
 const mobileMenuOpen = ref(false)
 
-watch(() => route.path, () => (mobileMenuOpen.value = false))
+// A page change moves focus to the new content, so keyboard and screen reader users start there.
+let focusAfterNavigation = 'main'
+watch(() => route.path, async () => {
+  mobileMenuOpen.value = false
+  await nextTick()
+  document.getElementById(focusAfterNavigation)?.focus({ preventScroll: true })
+  focusAfterNavigation = 'main'
+})
+
+// "/" opens the command dictionary from anywhere, like the search key in many developer docs.
+function onKeydown(event) {
+  if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return
+  const t = event.target
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
+  event.preventDefault()
+  if (route.path === '/reference') {
+    document.getElementById('reference-search')?.focus()
+  } else {
+    focusAfterNavigation = 'reference-search'
+    router.push('/reference')
+  }
+}
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 function isCurrent(path) {
   return route.path === path
@@ -27,7 +51,7 @@ function isCurrent(path) {
         <span class="text-[1.0625rem] font-extrabold tracking-[-0.02em] text-ink">{{ SITE_NAME }}</span>
       </router-link>
 
-      <nav aria-label="파트" class="hidden items-center gap-2 lg:flex">
+      <nav aria-label="파트" class="hidden items-center gap-2 xl:flex">
         <router-link
           v-for="p in parts"
           :key="p.id"
@@ -39,27 +63,43 @@ function isCurrent(path) {
           <span class="legend" :class="isCurrent(p.path) ? 'text-enter' : 'text-ink-mute'">{{ p.n }}</span>
           {{ p.title }}
         </router-link>
-        <span class="ml-3 text-sm text-ink-mute tabular-nums" :title="`전체 ${progress.total}개 주제 중 완료한 주제 수`">
+        <span class="mx-3 text-sm text-ink-mute tabular-nums" :title="`전체 ${progress.total}개 주제 중 완료한 주제 수`">
           완료 <strong class="font-semibold text-ink">{{ progress.doneTotal() }}</strong>/{{ progress.total }}
         </span>
+        <router-link
+          v-for="t in tools"
+          :key="t.id"
+          :to="t.path"
+          class="key min-h-[44px] px-3 text-sm [--travel:2px]"
+          :class="isCurrent(t.path) ? 'key-mod is-pressed' : ''"
+          :aria-current="isCurrent(t.path) ? 'page' : undefined"
+        >
+          {{ t.title }}
+          <kbd v-if="t.id === 'reference'" class="rounded bg-case px-1.5 text-sm font-medium text-ink-mute" title="단축키 /">/</kbd>
+        </router-link>
       </nav>
 
-      <button
-        type="button"
-        class="key min-h-[44px] px-3 text-sm lg:hidden [--travel:2px]"
-        :aria-expanded="mobileMenuOpen"
-        aria-controls="mobile-menu"
-        @click="mobileMenuOpen = !mobileMenuOpen"
-      >
-        <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <path v-if="!mobileMenuOpen" d="M3 6h14M3 10h14M3 14h14" />
-          <path v-else d="m5 5 10 10M15 5 5 15" />
-        </svg>
-        {{ mobileMenuOpen ? '닫기' : '목차' }}
-      </button>
+      <div class="flex items-center gap-2 xl:hidden">
+        <router-link to="/reference" class="key min-h-[44px] px-3 text-sm [--travel:2px]" aria-label="명령어 사전" :class="isCurrent('/reference') ? 'key-mod is-pressed' : ''">
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5" /><path d="m13.5 13.5 3.5 3.5" /></svg>
+        </router-link>
+        <button
+          type="button"
+          class="key min-h-[44px] px-3 text-sm [--travel:2px]"
+          :aria-expanded="mobileMenuOpen"
+          aria-controls="mobile-menu"
+          @click="mobileMenuOpen = !mobileMenuOpen"
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path v-if="!mobileMenuOpen" d="M3 6h14M3 10h14M3 14h14" />
+            <path v-else d="m5 5 10 10M15 5 5 15" />
+          </svg>
+          {{ mobileMenuOpen ? '닫기' : '목차' }}
+        </button>
+      </div>
     </div>
 
-    <div v-show="mobileMenuOpen" id="mobile-menu" class="border-t border-case-line/70 bg-case lg:hidden">
+    <div v-show="mobileMenuOpen" id="mobile-menu" class="border-t border-case-line/70 bg-case xl:hidden">
       <nav aria-label="파트 (모바일)" class="grid gap-3 px-4 py-4 sm:grid-cols-2 lg:px-8 sm:px-6">
         <router-link
           to="/"
@@ -79,6 +119,14 @@ function isCurrent(path) {
           Part {{ p.n }}: {{ p.title }}
           <span class="ml-auto text-sm font-normal tabular-nums" :class="isCurrent(p.path) ? 'text-mod-legend' : 'text-ink-mute'">{{ progress.doneInPart(p.id) }}/{{ p.topics.length }}</span>
         </router-link>
+        <router-link
+          v-for="t in tools"
+          :key="t.id"
+          :to="t.path"
+          class="key min-h-[52px] !justify-start px-4 text-[0.9375rem]"
+          :class="isCurrent(t.path) ? 'key-mod is-pressed' : ''"
+          :aria-current="isCurrent(t.path) ? 'page' : undefined"
+        >{{ t.title }}</router-link>
       </nav>
     </div>
   </header>
@@ -87,18 +135,18 @@ function isCurrent(path) {
     <router-view />
   </main>
 
-  <footer class="mt-10 bg-mod text-mod-legend">
+  <footer class="border-t border-white/10 bg-mod text-mod-legend">
     <div class="flex flex-col gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-end md:justify-between lg:px-8">
       <div>
         <p class="text-base font-bold text-alpha">{{ SITE_NAME }}</p>
         <p class="mt-2 max-w-measure text-sm leading-relaxed">
-          Claude Code 생산성 5배 올리는 법 - 백엔드 개발자를 위한 가이드
+          백엔드 개발자를 위한 한국어 Claude Code 가이드입니다. Anthropic의 공식 사이트가 아닙니다.
         </p>
       </div>
       <p class="text-sm">
-        Based on
+        원본 글:
         <a :href="SOURCE_URL" class="inline-flex min-h-[44px] items-center rounded font-semibold text-enter underline decoration-enter/40 hover:decoration-enter" target="_blank" rel="noopener">MemoryHub</a>
-        blog series
+        블로그 시리즈
       </p>
     </div>
   </footer>

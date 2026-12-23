@@ -5,44 +5,19 @@ import Part2 from '../views/Part2.vue'
 import Part3 from '../views/Part3.vue'
 import Part4 from '../views/Part4.vue'
 import NotFound from '../views/NotFound.vue'
-import { SITE_NAME } from '../data/curriculum.js'
+import Reference from '../views/Reference.vue'
+import Starter from '../views/Starter.vue'
+import { parts, tools } from '../data/curriculum.js'
+import { pageTitle } from './titles.js'
+
+const partViews = { part1: Part1, part2: Part2, part3: Part3, part4: Part4 }
+const toolViews = { reference: Reference, starter: Starter }
 
 const routes = [
-  {
-    path: '/',
-    name: 'Home',
-    component: Home
-  },
-  {
-    path: '/part1',
-    name: 'Part1',
-    component: Part1,
-    meta: { title: 'Part 1: 기본 워크플로우' }
-  },
-  {
-    path: '/part2',
-    name: 'Part2',
-    component: Part2,
-    meta: { title: 'Part 2: 고급 통합' }
-  },
-  {
-    path: '/part3',
-    name: 'Part3',
-    component: Part3,
-    meta: { title: 'Part 3: 확장 기능' }
-  },
-  {
-    path: '/part4',
-    name: 'Part4',
-    component: Part4,
-    meta: { title: 'Part 4: 팀 워크플로우' }
-  },
-  {
-    path: '/:pathMatch(.*)*',
-    name: 'NotFound',
-    component: NotFound,
-    meta: { title: '페이지를 찾을 수 없습니다' }
-  }
+  { path: '/', name: 'Home', component: Home },
+  ...parts.map((part) => ({ path: part.path, name: part.id, component: partViews[part.id], meta: { part } })),
+  ...tools.map((tool) => ({ path: tool.path, name: tool.id, component: toolViews[tool.id], meta: { title: tool.title } })),
+  { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound, meta: { title: '페이지를 찾을 수 없습니다' } }
 ]
 
 // Hashes on part pages name topics, not elements: switching topics must not jump the page.
@@ -59,7 +34,7 @@ const router = createRouter({
 })
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} · ${SITE_NAME}` : `${SITE_NAME} · 백엔드 개발자를 위한 Claude Code 가이드`
+  document.title = pageTitle(to)
 })
 
 export default router
