@@ -19,7 +19,7 @@ The redesign added features that all need the same outline: a topic switcher, do
 - Nav, home roadmap, pager, topic keys and progress validation stay consistent. A topic added to the outline appears everywhere.
 - Topic content still lives in `Part1-4.vue`, matched by id string (`v-show="active === 'tdd'"`). The test `has a content panel in each part view for every curriculum topic` (`tests/navigation.test.js`) catches an id that drifts between the two.
 - `router.replace` keeps topic switches out of browser history, so Back leaves the part instead of stepping through topics.
-- Route `meta.title` in `src/router/index.js` still repeats the part titles. Renaming a part takes two edits.
+- Routes and page titles are built from the curriculum too, so renaming a part or topic is one edit.
 
 ## Alternatives considered
 

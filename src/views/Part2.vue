@@ -1,7 +1,6 @@
 <script setup>
 import PartLayout from '../components/PartLayout.vue'
-import TopicHead from '../components/TopicHead.vue'
-import CodeBlock from '../components/CodeBlock.vue'
+import TopicPanel from '../components/TopicPanel.vue'
 import Tip from '../components/Tip.vue'
 
 const commitTypes = [
@@ -12,224 +11,120 @@ const commitTypes = [
   { type: 'docs', label: '문서 업데이트' },
   { type: 'chore', label: '빌드, 설정 변경' }
 ]
-
-const mcpExample = `# PostgreSQL MCP 연결
-claude mcp add postgres \\
-  -e DATABASE_URL=postgresql://user:pass@localhost:5432/mydb
-
-# 이제 Claude에게 직접 데이터베이스 쿼리 요청 가능
-claude
-"users 테이블에서 최근 7일간 가입한 사용자 수를 알려줘"
-
-# GitHub MCP 연결
-claude mcp add github -e GITHUB_TOKEN=ghp_xxxxx
-
-"이 프로젝트의 최근 PR 목록과 리뷰 상태를 보여줘"`
-
-const screenshotExample = `# API 문서 스크린샷 활용
-claude
-"첨부한 Swagger 문서 스크린샷을 보고,
-이 엔드포인트에 맞는 클라이언트 함수를 작성해줘"
-
-# URL로 문서 참조
-claude
-"https://docs.stripe.com/api/charges/create 이 문서를 참고해서
-Stripe 결제 통합 코드를 작성해줘"`
-
-const checklistExample = `# 체크리스트 기반 마이그레이션
-claude
-"다음 체크리스트에 따라 Sequelize를 Prisma로 마이그레이션해줘:
-
-- [ ] Prisma 설치 및 초기화
-- [ ] 기존 Sequelize 모델 → Prisma schema 변환
-- [ ] User 모델 마이그레이션
-- [ ] Post 모델 마이그레이션
-- [ ] Comment 모델 마이그레이션
-- [ ] 관계 설정 (1:N, N:M)
-- [ ] 마이그레이션 파일 생성
-- [ ] 기존 데이터 migration 스크립트
-- [ ] Service 레이어 코드 업데이트
-- [ ] 테스트 코드 업데이트
-- [ ] 통합 테스트 실행"
-
-# Claude가 각 항목을 순차적으로 완료하며 체크`
-
-const commitExample = `# Conventional Commits 형식으로 자동 커밋
-claude
-"변경사항을 커밋해줘. Conventional Commits 형식으로."
-
-# Claude가 생성하는 커밋 메시지 예시:
-feat(auth): implement JWT refresh token rotation
-
-- Add refresh token generation and storage
-- Implement token rotation on refresh
-- Add Redis caching for revoked tokens
-- Update auth middleware to handle refresh logic
-
-BREAKING CHANGE: Old refresh tokens will be invalidated
-
-# 자동 PR 생성
-claude
-"이 브랜치로 PR을 만들어줘"
-
-# Claude가 생성하는 PR 설명:
-## Summary
-- Implemented JWT refresh token rotation for enhanced security
-- Added Redis integration for token blacklisting
-
-## Technical Details
-...
-
-## Testing
-- [ ] Unit tests for token rotation
-- [ ] Integration tests for auth flow
-- [ ] Manual testing with Postman`
 </script>
 
 <template>
   <PartLayout part-id="part2" v-slot="{ active }">
-    <!-- MCP -->
     <div v-show="active === 'mcp'">
-      <TopicHead title="Model Context Protocol (MCP)" sub="Claude를 데이터베이스, API, 외부 툴과 직접 연결합니다" />
-
-      <h3 class="section-title">MCP로 할 수 있는 일</h3>
-      <div class="spec sm:grid-cols-2">
-        <div>
-          <h4>데이터베이스 직접 쿼리</h4>
-          <p>PostgreSQL, MySQL 등에 직접 연결하여 스키마 분석, 데이터 조회, 쿼리 최적화</p>
-        </div>
-        <div>
-          <h4>GitHub 통합</h4>
-          <p>이슈, PR, 코드 리뷰 등 GitHub 작업을 Claude와 함께 수행</p>
-        </div>
-        <div>
-          <h4>Slack/JIRA 연동</h4>
-          <p>메시지 전송, 티켓 관리 등 협업 도구와 연동</p>
-        </div>
-        <div>
-          <h4>실시간 데이터 분석</h4>
-          <p>운영 중인 시스템의 로그, 메트릭, 상태를 실시간으로 분석</p>
-        </div>
-      </div>
-
-      <CodeBlock :code="mcpExample" label="MCP 사용 예제" />
-
-      <Tip label="Pro Tip">
-        MCP를 사용하면 수동으로 데이터를 복사-붙여넣기할 필요가 없어집니다.
-        Claude가 직접 시스템에 접근하여 필요한 정보를 가져오고 작업을 수행합니다.
-      </Tip>
-    </div>
-
-    <!-- Screenshot / URL -->
-    <div v-show="active === 'screenshot'">
-      <TopicHead title="Screenshot & URL 컨텍스트" sub="복잡한 정보를 시각적으로 공유하여 소통을 간소화합니다" />
-
-      <h3 class="section-title">활용 사례</h3>
-      <div class="spec">
-        <div>
-          <h4>API 문서 스크린샷</h4>
-          <p>
-            Swagger, Postman Collection 등 API 문서를 스크린샷으로 찍어 Claude에게 전달하면
-            해당 API를 사용하는 코드를 자동으로 생성합니다.
-          </p>
-        </div>
-        <div>
-          <h4>디자인 목업</h4>
-          <p>Figma, Sketch 디자인을 스크린샷으로 공유하여 UI 컴포넌트를 빠르게 구현할 수 있습니다.</p>
-        </div>
-        <div>
-          <h4>에러 메시지</h4>
-          <p>복잡한 스택 트레이스나 에러 화면을 스크린샷으로 공유하면 Claude가 문제를 빠르게 진단합니다.</p>
-        </div>
-        <div>
-          <h4>공식 문서 URL</h4>
-          <p>라이브러리의 공식 문서 URL을 붙여넣으면 Claude가 최신 API를 참고하여 코드를 작성합니다.</p>
-        </div>
-      </div>
-
-      <CodeBlock :code="screenshotExample" label="Screenshot/URL 활용 예제" />
-
-      <Tip label="Best Practice">
-        긴 텍스트 설명보다 스크린샷 하나가 훨씬 효과적입니다.
-        특히 시각적 정보 (UI, 다이어그램, 에러 화면)는 스크린샷으로 공유하세요.
-      </Tip>
-    </div>
-
-    <!-- Checklist -->
-    <div v-show="active === 'checklist'">
-      <TopicHead title="체크리스트 기반 마이그레이션" sub="대규모 작업을 작은 단위로 나누어 체계적으로 진행합니다" />
-
-      <h3 class="section-title">체크리스트 접근법의 장점</h3>
-      <div class="spec sm:grid-cols-2">
-        <div>
-          <h4>진행상황 추적</h4>
-          <p>완료된 항목과 남은 작업을 한눈에 파악할 수 있습니다</p>
-        </div>
-        <div>
-          <h4>집중력 유지</h4>
-          <p>한 번에 하나의 작업에만 집중하여 실수를 줄입니다</p>
-        </div>
-        <div>
-          <h4>재개 용이</h4>
-          <p>중간에 멈췄다가 다시 시작하기 쉽습니다</p>
-        </div>
-        <div>
-          <h4>팀 협업</h4>
-          <p>여러 명이 체크리스트를 나눠서 작업할 수 있습니다</p>
-        </div>
-      </div>
-
-      <CodeBlock :code="checklistExample" label="체크리스트 마이그레이션 예제" />
-
-      <Tip label="팁">
-        Claude는 체크리스트의 각 항목을 순차적으로 완료하면서 체크 표시를 업데이트합니다.
-        진행 상황을 실시간으로 확인할 수 있어 안심하고 작업을 맡길 수 있습니다.
-      </Tip>
-    </div>
-
-    <!-- Commit / PR -->
-    <div v-show="active === 'commit'">
-      <TopicHead title="자동 커밋 & PR 생성" sub="일관된 형식의 커밋 메시지와 상세한 PR 설명을 자동으로 작성합니다" />
-
-      <h3 class="section-title">Conventional Commits</h3>
-      <p class="prose-ko">Claude는 Conventional Commits 형식을 자동으로 따릅니다:</p>
-      <div class="mt-5 rounded-xl bg-case px-5 py-5">
-        <code class="text-[0.9375rem] font-semibold text-mod">type(scope): subject</code>
-        <dl class="mt-4 grid gap-x-8 gap-y-2.5 text-[0.9375rem] sm:grid-cols-2">
-          <div v-for="c in commitTypes" :key="c.type" class="flex items-baseline gap-3">
-            <dt><code class="key legend min-w-[72px] px-2 py-1 !text-sm !normal-case [--travel:2px]">{{ c.type }}</code></dt>
-            <dd class="text-ink-soft">{{ c.label }}</dd>
+      <TopicPanel topic="part2/mcp" title="Model Context Protocol (MCP)" sub="Claude를 데이터베이스, GitHub, 사내 도구와 연결합니다.">
+        <h3 class="section-title">복사해서 붙여넣던 정보를 직접 조회합니다</h3>
+        <p class="prose-ko">
+          MCP 서버를 등록하면 Claude가 스키마를 확인하고, 데이터를 조회하고, 이슈와 PR을 다룰 수 있습니다.
+          등록한 뒤에는 세션에서 <code class="inline-code">/mcp</code>를 열어 연결 상태를 확인하세요.
+        </p>
+        <dl class="spec mt-8">
+          <div>
+            <dt>원격 서버</dt>
+            <dd><code class="inline-code">--transport http</code>와 주소로 등록합니다. 로그인이 필요한 서버는 <code class="inline-code">/mcp</code>에서 인증합니다.</dd>
+          </div>
+          <div>
+            <dt>로컬 서버</dt>
+            <dd><code class="inline-code">--</code> 뒤에 서버를 실행하는 명령을 적습니다. 그 앞은 Claude Code의 옵션입니다.</dd>
+          </div>
+          <div>
+            <dt>적용 범위</dt>
+            <dd>기본값은 이 프로젝트의 나에게만 적용됩니다. 팀과 공유하려면 <code class="inline-code">.mcp.json</code>에 적고, 토큰은 환경 변수로 참조하세요.</dd>
           </div>
         </dl>
-      </div>
+        <Tip label="주의" tone="warn">
+          데이터베이스에는 읽기 전용 계정으로 연결하세요. 연결한 계정이 할 수 있는 일은 Claude도 할 수 있습니다.
+        </Tip>
+      </TopicPanel>
+    </div>
 
-      <h3 class="section-title">자동 PR 설명 생성</h3>
-      <p class="prose-ko">Claude가 생성하는 PR 설명에는 다음이 포함됩니다:</p>
-      <div class="spec mt-5 sm:grid-cols-2">
-        <div>
-          <h4>Summary</h4>
-          <p>변경사항의 핵심 요약</p>
-        </div>
-        <div>
-          <h4>Technical Details</h4>
-          <p>기술적 구현 세부사항</p>
-        </div>
-        <div>
-          <h4>Testing</h4>
-          <p>테스트 계획 및 체크리스트</p>
-        </div>
-        <div>
-          <h4>Breaking Changes</h4>
-          <p>호환성 관련 주의사항</p>
-        </div>
-      </div>
+    <div v-show="active === 'screenshot'">
+      <TopicPanel topic="part2/screenshot" title="Screenshot & URL 컨텍스트" sub="말로 설명하기 어려운 정보를 그대로 전달합니다.">
+        <h3 class="section-title">전달하는 방법</h3>
+        <dl class="spec">
+          <div>
+            <dt>이미지</dt>
+            <dd>파일을 창으로 끌어다 놓거나 <kbd class="inline-code">Ctrl+V</kbd>로 붙여넣습니다. Windows와 WSL에서는 <kbd class="inline-code">Alt+V</kbd>를 씁니다. 이미지 파일 경로를 적어도 됩니다.</dd>
+          </div>
+          <div>
+            <dt>문서 URL</dt>
+            <dd>주소를 프롬프트에 적으면 Claude가 페이지를 읽습니다. 버전이 자주 바뀌는 라이브러리는 문서 주소를 함께 주세요.</dd>
+          </div>
+          <div>
+            <dt>저장소 파일</dt>
+            <dd><code class="inline-code">@</code>를 입력하고 경로를 고르면 파일 내용이 대화에 포함됩니다.</dd>
+          </div>
+        </dl>
+        <h3 class="section-title">이미지가 유용한 경우</h3>
+        <ul class="bullets space-y-2.5 text-base text-ink-soft">
+          <li>Swagger 화면처럼 표와 구조가 함께 있는 문서</li>
+          <li>ERD나 아키텍처 다이어그램</li>
+          <li>텍스트로 복사할 수 없는 모니터링 화면</li>
+        </ul>
+        <Tip label="팁">
+          스택 트레이스처럼 복사할 수 있는 내용은 텍스트로 붙여넣으세요. 글자를 잘못 읽을 가능성이 없고 검색하기도 쉽습니다.
+        </Tip>
+      </TopicPanel>
+    </div>
 
-      <CodeBlock :code="commitExample" label="자동 커밋 & PR 예제" />
+    <div v-show="active === 'checklist'">
+      <TopicPanel topic="part2/checklist" title="체크리스트 기반 마이그레이션" sub="큰 변경을 확인할 수 있는 작은 단위로 나눠 진행합니다.">
+        <h3 class="section-title">체크리스트를 파일로 남기세요</h3>
+        <p class="prose-ko">
+          대화는 길어지면 요약되지만 파일은 그대로 남습니다. 저장소에 체크리스트를 두면 세션이 끊겨도
+          다음 세션이 같은 지점에서 이어갈 수 있습니다.
+        </p>
+        <dl class="spec mt-8">
+          <div>
+            <dt>좋은 항목</dt>
+            <dd>대상 파일과 완료를 확인하는 명령이 함께 적혀 있습니다. 예를 들면 “User 모델 전환, <code class="inline-code">npm test -- user</code> 통과”입니다.</dd>
+          </div>
+          <div>
+            <dt>커밋 단위</dt>
+            <dd>항목 하나를 커밋 하나로 만들면 문제가 생겼을 때 해당 단계만 되돌릴 수 있습니다.</dd>
+          </div>
+          <div>
+            <dt>방금 한 편집 되돌리기</dt>
+            <dd><code class="inline-code">/rewind</code>로 Claude가 편집하기 전 시점으로 돌아갑니다. 셸 명령만으로 바뀐 파일은 추적하지 않으므로 커밋을 함께 사용하세요.</dd>
+          </div>
+        </dl>
+        <Tip label="병렬 진행">
+          서로 의존하지 않는 항목이 많다면 <code class="inline-code">/batch</code>로 작업을 나눌 수 있습니다. 공통 스키마를 바꾸는 항목은 먼저 끝내세요.
+        </Tip>
+      </TopicPanel>
+    </div>
 
-      <Tip label="팀 협업">
-        일관된 커밋 메시지와 상세한 PR 설명은 팀원들의 코드 리뷰를 훨씬 수월하게 만듭니다.
-        Claude가 자동으로 문서화를 해주므로 개발자는 코드 작성에만 집중할 수 있습니다.
-      </Tip>
+    <div v-show="active === 'commit'">
+      <TopicPanel topic="part2/commit" title="자동 커밋 & PR 생성" sub="변경을 검토한 뒤 커밋 메시지와 PR 설명을 만들게 합니다.">
+        <h3 class="section-title">형식을 지정하세요</h3>
+        <p class="prose-ko">
+          Claude는 저장소의 기존 커밋과 지침을 참고합니다. 팀이 Conventional Commits를 쓴다면
+          CLAUDE.md에 적거나 요청할 때 지정하세요.
+        </p>
+        <div class="mt-5 rounded-xl bg-case px-5 py-5">
+          <code class="text-[0.9375rem] font-semibold text-mod">type(scope): subject</code>
+          <dl class="mt-4 grid gap-x-8 gap-y-2.5 text-[0.9375rem] sm:grid-cols-2">
+            <div v-for="c in commitTypes" :key="c.type" class="flex items-baseline gap-3">
+              <dt><code class="key legend min-w-[80px] px-2 py-1 !text-sm !normal-case [--travel:2px]">{{ c.type }}</code></dt>
+              <dd class="text-ink-soft">{{ c.label }}</dd>
+            </div>
+          </dl>
+        </div>
+        <h3 class="section-title">PR 설명에 넣을 내용</h3>
+        <ul class="bullets space-y-2.5 text-base text-ink-soft">
+          <li>무엇을 왜 바꿨는지 두세 문장으로 요약합니다.</li>
+          <li>리뷰어가 먼저 봐야 하는 파일과 결정 사항을 적습니다.</li>
+          <li>실행한 테스트와 실행하지 않은 테스트를 구분합니다.</li>
+          <li>API나 데이터 형식의 호환성에 영향을 주는지 밝힙니다.</li>
+        </ul>
+        <Tip label="준비">
+          GitHub에서 PR을 만들려면 GitHub CLI인 <code class="inline-code">gh</code>를 설치하고 로그인해 두세요. 만들어진 설명은 제출하기 전에 직접 읽어야 합니다.
+        </Tip>
+      </TopicPanel>
     </div>
   </PartLayout>
 </template>

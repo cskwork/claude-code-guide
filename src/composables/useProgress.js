@@ -1,5 +1,6 @@
 import { reactive, readonly } from 'vue'
 import { parts, topicKey, totalTopics } from '../data/curriculum.js'
+import { safeStorage } from './safeStorage.js'
 
 export const STORAGE_KEY = 'ccg:progress:v1'
 
@@ -21,18 +22,6 @@ export function parseProgress(raw) {
     ? { part: data.last.part, topic: data.last.topic }
     : null
   return { done, last }
-}
-
-function safeStorage() {
-  try {
-    const s = globalThis.localStorage
-    const probe = '__ccg_probe__'
-    s.setItem(probe, '1')
-    s.removeItem(probe)
-    return s
-  } catch {
-    return null // private mode or blocked storage: progress works for this visit only
-  }
 }
 
 export function createProgressStore(storage = safeStorage()) {

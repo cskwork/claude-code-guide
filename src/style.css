@@ -181,11 +181,12 @@
   .spec > * {
     @apply bg-alpha p-5;
   }
-  .spec h4 {
+  .spec h3,
+  .spec dt {
     @apply font-semibold text-ink mb-1.5 text-[1.0625rem];
   }
   .spec p,
-  .spec li {
+  .spec dd {
     @apply text-base leading-relaxed text-ink-soft;
   }
 
@@ -193,13 +194,36 @@
     @apply max-w-measure text-[1.0625rem] leading-[1.8] text-ink-soft;
   }
 
+  /* Text fields are recessed wells: the opposite of a key you press. */
+  .field {
+    @apply w-full rounded-[10px] border border-ink-mute bg-white px-4 text-base text-ink placeholder:text-ink-mute;
+    min-height: 3rem;
+    box-shadow: inset 0 2px 4px rgba(21, 27, 43, 0.1);
+  }
+
+  .page-title {
+    @apply text-[2.125rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.5rem];
+  }
+
+  /* A standalone text link with a 44px target. */
+  .text-link {
+    @apply inline-flex min-h-[44px] items-center rounded font-semibold text-ink underline decoration-ink-mute/50 hover:decoration-ink;
+  }
+
   .section-title {
     @apply text-lg font-bold text-ink mb-4 mt-10 first:mt-0 tracking-[-0.01em];
   }
 
   .inline-code {
-    @apply rounded-md bg-case px-1.5 py-0.5 text-mod;
+    /* nowrap keeps "--worktree" whole. Not inline-block, which would let a Korean particle wrap away from its code. */
+    @apply whitespace-nowrap rounded-md bg-ink/[0.07] px-1.5 py-0.5 text-mod;
     font-size: max(0.875rem, 0.9em);
+  }
+  /* The longest paths are wider than the text column on the narrowest phones. */
+  @media (max-width: 374px) {
+    .inline-code {
+      @apply whitespace-normal [overflow-wrap:anywhere];
+    }
   }
 
   .bullets > li {

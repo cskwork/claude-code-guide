@@ -8,13 +8,17 @@ There is no backend. The only runtime state is the reader's progress, which live
 | Module | Path | Responsibility |
 |---|---|---|
 | Entry | `index.html`, `src/main.js` | Meta/OG tags, hero image preload, fonts (Pretendard, JetBrains Mono), mounts the app with the router |
-| Router | `src/router/index.js` | Routes `/`, `/part1`–`/part4`, catch-all 404. `scrollBehavior` returns `false` for same-path navigation (a hash change), otherwise restores or scrolls to top. `afterEach` sets `document.title` |
-| Curriculum | `src/data/curriculum.js` | 4 parts × 4 topics (id, title, summary), `SITE_NAME`, `SOURCE_URL`, `topicKey`, `resolveTopic`, `neighbours`, `getPart`, `totalTopics` |
-| Shell | `src/App.vue` | Skip link, header nav built from `parts`, mobile menu, footer with source link |
-| Home | `src/views/Home.vue` | Roadmap from `parts`, per-part done counts, "continue where you left off" card from `progress.state.last`, reset with confirm |
+| Router | `src/router/index.js` | Routes `/`, `/part1`–`/part4`, catch-all 404. `scrollBehavior` returns `false` for same-path navigation (a hash change), otherwise restores or scrolls to top. `afterEach` sets `document.title` from `src/router/titles.js` |
+| Curriculum | `src/data/curriculum.js` | 4 parts × 4 topics (id, title, summary), `SITE_NAME`, `SOURCE_URL`, `tools`, `topicKey`, `findTopic`, `resolveTopic`, `neighbours`, `getPart`, `totalTopics` |
+| Examples | `src/data/examples.js` | Copy-ready examples (`shell`, `prompt`, `file`) and official sources per `part/topic` |
+| Dictionary | `src/data/reference.js`, `src/domain/referenceSearch.js`, `src/views/Reference.vue` | Entries, pure search and ranking, page with shareable `?q=&kind=` |
+| Starter kit | `src/domain/starterKit.js`, `src/composables/useStarterChoices.js`, `src/views/Starter.vue` | Pure file generation, saved choices (`ccg:starter:v1`), form and preview |
+| Docs check | `scripts/check-docs.mjs`, `src/domain/docsCheck.js` | Compares the dictionary with the official Markdown pages |
+| Shell | `src/App.vue` | `/` shortcut to the dictionary, focus moves to the content after navigation, skip link, header nav built from `parts`, mobile menu, footer with source link |
+| Home | `src/views/Home.vue` | Install steps, roadmap from `parts`, per-part done counts, "continue where you left off" card from `progress.state.last`, reset with confirm |
 | Part layout | `src/components/PartLayout.vue` | Topic "keys" (a tablist), active topic from `route.hash`, `router.replace({ hash })` on select, arrow/Home/End keys inside the tablist, number keys 1–4 globally (ignored in inputs, with modifiers or during IME composition), done toggle, next-topic button, prev/next part pager |
-| Part views | `src/views/Part1.vue`–`Part4.vue` | Topic content. Each panel is `v-show="active === '<topic id>'"` inside `PartLayout`'s slot |
-| Code block | `src/components/CodeBlock.vue` | Renders an example with `#` comment highlighting and a copy button with idle/copied/failed states |
+| Part views | `src/views/Part1.vue`–`Part4.vue` | Topic content. Each panel is `v-show="active === '<topic id>'"` inside `PartLayout`'s slot, laid out by `TopicPanel` with the topic's examples beside it |
+| Code block | `src/components/CodeBlock.vue` | Renders an example with its destination (terminal, prompt, file path) and a copy button with idle/copied/failed states |
 | Copy helper | `src/composables/copyText.js` | `navigator.clipboard.writeText`, then a hidden textarea with `execCommand('copy')`. Returns `true`/`false` and never throws |
 | Progress store | `src/composables/useProgress.js` | `createProgressStore(storage)` returns a reactive, read-only state plus `isDone`, `setDone`, `toggleDone`, `visit`, `doneInPart`, `doneTotal`, `reset`. `useProgress()` is a module-level singleton |
 | Hosting | `vercel.json` | Rewrites `/(.*)` to `/index.html` for history-mode deep links. `Cache-Control: public, max-age=31536000, immutable` on `/assets/*` |
@@ -47,22 +51,24 @@ There is no backend. The only runtime state is the reader's progress, which live
 | `tailwindcss`, `postcss`, `autoprefixer` | ^3.4.18 | Styling (`tailwind.config.js` defines the keycap palette) |
 | `vitest` | ^3.2.7 | Unit tests (Node environment, no DOM library) |
 
-There are no runtime network calls. The only external link is the source blog (`SOURCE_URL`).
+There are no runtime network calls. External links go to the source blog (`SOURCE_URL`), the official docs (`docsUrl`) and the claude-context repository.
 
 ## Failure handling
 
 | Situation | Behavior | Where |
 |---|---|---|
-| `localStorage` blocked (private mode, disabled) | The probe write fails, so the store runs in memory with `persistent: false` | `safeStorage()` in `useProgress.js` |
+| `localStorage` blocked (private mode, disabled) | The probe write fails, so the store runs in memory with `persistent: false` | `src/composables/safeStorage.js` |
 | Quota or write error | `persist()` swallows it and keeps the in-memory state | `useProgress.js` |
 | Corrupt or stale stored data | `parseProgress` returns an empty state, or drops unknown/duplicate topic keys and an invalid `last` | `useProgress.js` |
 | Clipboard API missing or denied | Falls back to textarea + `execCommand`. If that fails too, the code is selected and a "press Ctrl/⌘+C" message appears for 6 s | `copyText.js`, `CodeBlock.vue` |
+| Corrupt starter choices | `parseChoices` replaces each invalid field with its default | `starterKit.js` |
+| No search result | Says so, offers hits in other kinds, clearing, and the official list | `Reference.vue` |
 | Unknown topic hash | Shows the first topic | `resolveTopic` |
 | Unknown path | `NotFound.vue` via the catch-all route | `src/router/index.js` |
 
 ## Build, test, deploy
 
-- `npm run build` → `dist/` (one JS chunk, about 157 KB / 58 KB gzip, measured 2026-10-28)
+- `npm run build` → `dist/` (one JS chunk, about 215 KB / 78 KB gzip, measured 2026-12-24)
 - `npm test` → Vitest over `tests/*.test.js`
 - CI: `.github/workflows/ci.yml` runs `npm ci`, `npm test` and `npm run build` on pull requests and on pushes to `main`
 - Deploy: Vercel builds from git. The deploy configuration lives outside this repository, except for `vercel.json`

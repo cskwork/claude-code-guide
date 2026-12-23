@@ -85,11 +85,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
     <header class="mb-10 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
       <div>
         <nav aria-label="현재 위치" class="mb-5 flex items-center gap-2 text-sm text-ink-mute">
-          <router-link to="/" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded underline decoration-case-line hover:text-ink hover:decoration-ink">홈</router-link>
+          <router-link to="/" class="inline-flex min-h-[44px] items-center rounded pr-3 underline decoration-case-line hover:text-ink hover:decoration-ink">홈</router-link>
           <svg aria-hidden="true" viewBox="0 0 16 16" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 3 5 5-5 5" /></svg>
           <span aria-current="page" class="text-ink-soft">Part {{ part.n }}</span>
         </nav>
-        <h1 class="text-[2.125rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.5rem]">
+        <h1 class="page-title">
           Part {{ part.n }}: {{ part.title }}
         </h1>
         <p class="mt-4 max-w-measure text-lg leading-relaxed text-ink-soft">{{ part.lede }}</p>

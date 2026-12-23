@@ -184,14 +184,20 @@ A plate of four keys with `role="tablist"`. Each key carries a mono number legen
 ### Reading sheet
 One Keycap White sheet per topic with the topic title, prose, spec grids, a navy code block, a tip, and a footer row with the done toggle and the next-topic key.
 
+### Topic panel
+Inside the sheet, the explanation (5 parts) sits beside its copy-ready examples (6 parts) from 1280px, so the reader can copy without scrolling past the prose. Below that width the examples follow the explanation.
+
+### Text field
+A recessed white well with a 1px Ink Mute border and an inset shadow: the opposite of a key you press.
+
 ### Spec grid
 Short items laid in a grid whose 1px gaps show the hairline color; no nested cards, no icons in tiles.
 
 ### Code block
-Navy figure with a caption row (prompt glyph, label, copy key) and a `pre` whose comment lines are muted blue-grey. Copy falls back to a hidden textarea and, if both fail, selects the code and explains how to copy manually.
+Navy figure with a caption row (glyph and destination: 터미널, Claude에 입력, or the file path; label; copy key) and a `pre` whose comment lines are muted blue-grey. Copy falls back to a hidden textarea and, if both fail, selects the code and explains how to copy manually.
 
 ### Navigation
-Sticky case-colored header with the navy logo key and four small part keys (current one pressed navy) plus a done counter; on mobile a "목차" key opens a sheet of full-width keys with per-part progress.
+Sticky case-colored header with the navy logo key and four small part keys (current one pressed navy), a done counter and two tool keys; below 1280px a search key and a "목차" key that opens a sheet of full-width keys with per-part progress.
 
 ### Homing bump (signature)
 A 22x4px yellow bar at the bottom of the roadmap key the reader last visited, like the F/J bumps.

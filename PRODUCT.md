@@ -45,8 +45,11 @@ copyable terminal/prompt example and a practical tip.
 
 - Static Vue 3 + Vite + Vue Router + Tailwind CSS SPA, deployed on Vercel.
   No backend, accounts, or analytics.
-- Routes: `/` (overview + roadmap), `/part1` 기본 워크플로우, `/part2` 고급 통합,
-  `/part3` 확장 기능, `/part4` 팀 워크플로우.
+- Routes: `/` (overview, install steps, roadmap), `/part1` 기본 워크플로우,
+  `/part2` 고급 통합, `/part3` 확장 기능, `/part4` 팀 워크플로우, `/reference`
+  명령어 사전 (searchable), `/starter` 설정 만들기 (generates config files).
+- Claude Code commands and settings are checked against the official docs; the
+  UI shows the date of the last check.
 - Each part is organized into four topics, shown one at a time, each with
   concept text, example code, and a tip.
 - Content language is Korean with English technical terms.
@@ -61,9 +64,9 @@ copyable terminal/prompt example and a practical tip.
 ## Evidence on Hand
 
 - Content: the four part pages in `src/views/`.
-- Claims already present in the original copy: "생산성 5배", "API 개발 시간
-  2일 → 4시간", "20+ 실전 예제". These come from the blog series and are kept as
-  the author's claims; do not add new benchmarks, users, or testimonials.
+- Claim kept from the original copy: "생산성 5배". It comes from the blog series
+  and the home page says that this site did not measure it. The example count is
+  computed from the data. Do not add new benchmarks, users, or testimonials.
 - No screenshots, logos, testimonials, or user data exist. Do not fabricate them.
 
 ## Product Principles
