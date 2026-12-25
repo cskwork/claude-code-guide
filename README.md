@@ -79,7 +79,7 @@ npm run check:docs  # compare the dictionary with code.claude.com (needs network
 
 ## Testing
 
-On 2026-12-25, `npm test` (Vitest 3.2.7) reported **65 passed / 0 failed / 0 skipped** across 5 files:
+On 2026-12-25, `npm test` (Vitest 3.2.7) reported **69 passed / 0 failed / 0 skipped** across 5 files:
 
 | File | Covers |
 |---|---|
