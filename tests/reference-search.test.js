@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { KINDS, REFERENCE } from '../src/data/reference.js'
-import { countByKind, parseSearchQuery, searchReference } from '../src/domain/referenceSearch.js'
+import { countByKind, parseSearchQuery, searchReference, looksLikeCommand, searchGuides } from '../src/domain/referenceSearch.js'
+import { GUIDES } from '../src/data/guides.js'
 import { findStaleEntries } from '../src/domain/docsCheck.js'
 
 const terms = (query, kind) => searchReference(REFERENCE, { query, kind }).map((e) => e.term)
@@ -60,5 +61,27 @@ describe('findStaleEntries', () => {
 
   it('skips entries whose page could not be read', () => {
     expect(findStaleEntries([entry('/plan')], {})).toEqual([])
+  })
+})
+
+describe('searchGuides', () => {
+  const found = (q) => searchGuides(GUIDES, q).map((g) => g.to)
+
+  it('answers what a team lead types, not only command names', () => {
+    for (const q of ['도입', '위험', '장점']) expect(found(q), q).toContain('/adopt')
+    expect(found('비용')).toContain('/adopt#cost')
+    expect(found('보안')).toEqual(expect.arrayContaining(['/adopt#data', '/part4#rag']))
+    expect(found('저장할 때 검사')).toContain('/part4#hooks')
+    expect(found('훅 테스트')).toContain('/part4#hooks')
+  })
+
+  it('finds nothing for an empty or unknown query', () => {
+    expect(found('  ')).toEqual([])
+    expect(found('zzzz')).toEqual([])
+  })
+
+  it('tells commands from plain words', () => {
+    for (const q of ['/plan', '--model', '.mcp.json', 'claude mcp']) expect(looksLikeCommand(q), q).toBe(true)
+    for (const q of ['보안', 'worktree', '']) expect(looksLikeCommand(q), q).toBe(false)
   })
 })

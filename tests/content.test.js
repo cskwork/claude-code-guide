@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { parts, findTopic, topicKey } from '../src/data/curriculum.js'
 import { TOPIC_EXAMPLES } from '../src/data/examples.js'
+import { BENEFITS, PILOT, RISKS, adoptSummary } from '../src/data/adopt.js'
+import { GUIDES } from '../src/data/guides.js'
 import { KINDS, REFERENCE } from '../src/data/reference.js'
 import { pageTitle } from '../src/router/titles.js'
 
@@ -70,6 +72,27 @@ describe('command dictionary', () => {
       expect(e.desc && e.doc, e.term).toBeTruthy()
       if (e.topic) expect(findTopic(e.topic), e.term).not.toBeNull()
     }
+  })
+})
+
+describe('adoption page', () => {
+  it('gives every risk a way to reduce it and an official source', () => {
+    for (const x of [...BENEFITS, ...RISKS]) expect(x.docs.length, x.id).toBeGreaterThan(0)
+    for (const r of RISKS) expect(r.reduce, r.id).toBeTruthy()
+    for (const b of BENEFITS) expect(findTopic(b.topic), b.id).not.toBeNull()
+    expect(new Set([...BENEFITS, ...RISKS].map((x) => x.id)).size).toBe(BENEFITS.length + RISKS.length)
+  })
+
+  it('puts every point and the address in the copied summary', () => {
+    const text = adoptSummary('https://example.com/adopt')
+    for (const x of [...BENEFITS, ...RISKS, ...PILOT]) expect(text).toContain(x.title)
+    for (const r of RISKS) expect(text).toContain(r.reduce)
+    expect(text).toContain('https://example.com/adopt')
+  })
+
+  it('is searchable together with every lesson', () => {
+    expect(GUIDES.filter((g) => g.to.startsWith('/part'))).toHaveLength(16)
+    expect(new Set(GUIDES.map((g) => g.to)).size).toBe(GUIDES.length)
   })
 })
 

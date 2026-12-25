@@ -5,6 +5,7 @@
 
 import { REFERENCE } from '../src/data/reference.js'
 import { TOPIC_EXAMPLES } from '../src/data/examples.js'
+import { BENEFITS, RISKS } from '../src/data/adopt.js'
 import { DOCS_CHECKED_ON, docsMarkdownUrl } from '../src/data/officialDocs.js'
 import { findStaleEntries } from '../src/domain/docsCheck.js'
 
@@ -18,7 +19,7 @@ async function fetchPage(page) {
 }
 
 const linked = Object.values(TOPIC_EXAMPLES).flatMap((t) => t.docs.map((d) => d.page).filter(Boolean))
-const pages = [...new Set([...REFERENCE.map((e) => e.doc), ...linked, 'setup', 'quickstart', 'permissions'])]
+const pages = [...new Set([...REFERENCE.map((e) => e.doc), ...linked, ...[...BENEFITS, ...RISKS].flatMap((x) => x.docs), 'setup', 'quickstart', 'permissions'])]
 
 const settled = await Promise.allSettled(pages.map(fetchPage))
 const text = {}

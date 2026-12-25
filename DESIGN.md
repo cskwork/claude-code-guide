@@ -129,7 +129,7 @@ A restrained colorway: cool neutrals plus navy for structure and one yellow for 
 - **Ink Mute** (#566074): captions, legends, secondary labels (holds 4.5:1 on the case ground).
 
 ### Named Rules
-**The One Enter Key Rule.** Yellow is the Enter key. A screen has at most one or two yellow keys, and they always mean "go forward".
+**The One Enter Key Rule.** Yellow is the Enter key. On a topic it is always the very next step: the next topic, or the next part on the last topic. A screen has at most one or two yellow keys, and they always mean "go forward".
 **The Navy Holds Code Rule.** Every copyable example lives on navy modifier plastic; code never sits on white.
 
 ## Typography
@@ -151,7 +151,7 @@ A restrained colorway: cool neutrals plus navy for structure and one yellow for 
 
 ## Layout
 
-Content sits in a 72rem (max-w-6xl) container with 16/24/32px gutters. Home hero is a two-column grid (text, 420px key-art); the roadmap is one plate holding four rows, each a wide navy part key plus four topic keys (`1.7fr + 4 x 1fr`), collapsing to a full-width part key over a 2x2 key grid on mobile. Part pages stack header, topic-key plate (4 across on desktop, 2x2 on mobile), one reading sheet, then the part pager. Sections breathe at 96px; more space above headings than below.
+Content sits in a 72rem (max-w-6xl) container with 16/24/32px gutters. Home hero is a two-column grid (text, 420px key-art); the roadmap is one plate holding four rows, each a wide navy part key plus four topic keys (`1.7fr + 4 x 1fr`), collapsing to a full-width part key over full-width topic keys on mobile. Part pages stack header, topic-key plate (4 across on desktop, a single column on mobile), one reading sheet, then the part pager. Sections breathe at 96px; more space above headings than below.
 
 ## Elevation & Depth
 
@@ -174,12 +174,12 @@ Keycap corners (10px) on every control, 12px on in-sheet panels and tips, 16px o
 
 ### Keys (buttons and links)
 - **Alpha key:** Keycap White, Ink text, 10px radius, 48-52px tall; hover lightens to white; pressed travels down.
-- **Modifier key:** Navy with white text; used for active topics, secondary forward actions ("다음 주제") and tip labels.
+- **Modifier key:** Navy with white text; used for active topics, copy keys and tip labels.
 - **Enter key:** Yellow with navy text, 56-60px tall, trailing return-arrow icon; the primary action only.
 - **Focus:** 2px navy outline, 3px offset (yellow inside code blocks).
 
 ### Topic keys (tabs)
-A plate of four keys with `role="tablist"`. Each key carries a mono number legend (the keyboard shortcut 1-4), a bold title, a summary on desktop, and a check legend when done. Arrow keys, Home/End and number keys switch topics; the URL hash (`/part2#commit`) records the topic.
+A plate of four keys with `role="tablist"`. Each key carries a mono number legend (the keyboard shortcut 1-4), a bold title, a one-line summary, and a check legend when done. Arrow keys, Home/End and number keys switch topics; the URL hash (`/part2#commit`) records the topic.
 
 ### Reading sheet
 One Keycap White sheet per topic with the topic title, prose, spec grids, a navy code block, a tip, and a footer row with the done toggle and the next-topic key.
@@ -194,7 +194,7 @@ A recessed white well with a 1px Ink Mute border and an inset shadow: the opposi
 Short items laid in a grid whose 1px gaps show the hairline color; no nested cards, no icons in tiles.
 
 ### Code block
-Navy figure with a caption row (glyph and destination: 터미널, Claude에 입력, or the file path; label; copy key) and a `pre` whose comment lines are muted blue-grey. Copy falls back to a hidden textarea and, if both fail, selects the code and explains how to copy manually.
+Navy figure with a caption row (glyph and destination: 터미널, Claude에 입력, or the file path; label; copy key) and a `pre` whose comment lines are muted blue-grey. After copying, the key turns Keycap White with a check for two seconds. Long lines wrap with a hanging indent; lines changed by an option are tinted. Copy falls back to a hidden textarea and, if both fail, selects the code and explains how to copy manually.
 
 ### Navigation
 Sticky case-colored header with the navy logo key and four small part keys (current one pressed navy), a done counter and two tool keys; below 1280px a search key and a "목차" key that opens a sheet of full-width keys with per-part progress.

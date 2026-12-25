@@ -18,7 +18,7 @@ const copyable = computed(() => props.entry.example || (props.entry.kind === 'ke
       {{ entry.term }}<span v-if="entry.alias" class="font-normal text-ink-mute">, {{ entry.alias }}</span>
     </h3>
     <div class="lg:col-start-3 lg:row-start-1 lg:w-24 lg:text-right">
-      <button v-if="copyable" type="button" class="key min-h-[44px] px-4 text-sm [--travel:2px]" :aria-label="`${entry.term} 복사`" @click="copy(copyable)">
+      <button v-if="copyable" type="button" class="key min-h-[44px] px-4 text-sm [--travel:2px]" :class="{ 'key-mod is-pressed': status === 'copied' }" :aria-label="`${entry.term} 복사`" @click="copy(copyable)">
         {{ status === 'copied' ? '복사됨' : '복사' }}
       </button>
       <span class="sr-only" aria-live="polite">{{ status === 'copied' ? '클립보드에 복사했습니다' : status === 'failed' ? '복사하지 못했습니다' : '' }}</span>

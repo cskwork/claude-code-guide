@@ -18,7 +18,7 @@ web
   deployment work. They read on a laptop at their desk, often with a terminal
   open beside the browser, and copy examples straight into it.
 - Secondary (assumption): team leads evaluating how to standardize Claude Code
-  use across a team (Part 4 content).
+  use across a team (`/adopt`, then Part 4).
 
 ## Product Purpose
 
@@ -47,7 +47,9 @@ copyable terminal/prompt example and a practical tip.
   No backend, accounts, or analytics.
 - Routes: `/` (overview, install steps, roadmap), `/part1` 기본 워크플로우,
   `/part2` 고급 통합, `/part3` 확장 기능, `/part4` 팀 워크플로우, `/reference`
-  명령어 사전 (searchable), `/starter` 설정 만들기 (generates config files).
+  명령어 사전 (searches commands, lessons and the adoption page), `/starter`
+  설정 만들기 (generates config files), `/adopt` 팀 도입 검토 (benefits, costs,
+  risks from the official docs).
 - Claude Code commands and settings are checked against the official docs; the
   UI shows the date of the last check.
 - Each part is organized into four topics, shown one at a time, each with

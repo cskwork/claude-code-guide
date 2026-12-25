@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { parts, resolveTopic, neighbours, totalTopics } from '../src/data/curriculum.js'
+import { parts, resolveTopic, resumeTopic, neighbours, topicKey, totalTopics } from '../src/data/curriculum.js'
+import { defaultInstaller } from '../src/data/install.js'
 import { copyText } from '../src/composables/copyText.js'
 
 describe('curriculum', () => {
@@ -26,6 +27,31 @@ describe('curriculum', () => {
       const panels = [...view.matchAll(/active === '([^']+)'/g)].map((m) => m[1])
       expect(new Set(panels)).toEqual(new Set(p.topics.map((t) => t.id)))
     }
+  })
+
+  it('starts with project rules, not with parallel sessions', () => {
+    expect(parts[0].topics.map((t) => t.id)).toEqual(['conventions', 'planning', 'tdd', 'multiinstance'])
+  })
+
+  it('continues at the last topic, or at the next unfinished one when that is done', () => {
+    const last = { part: 'part1', topic: 'conventions' }
+    const at = (state) => resumeTopic(state)?.to ?? null
+    expect(at({ done: [], last: null })).toBeNull()
+    expect(at({ done: [], last })).toBe('/part1#conventions')
+    expect(at({ done: ['part1/conventions', 'part1/planning'], last })).toBe('/part1#tdd')
+    // Finish the part before moving on, also for progress saved when this topic came first.
+    expect(at({ done: ['part1/multiinstance'], last: { part: 'part1', topic: 'multiinstance' } })).toBe('/part1#conventions')
+    const part4 = parts[3].topics.map((t) => topicKey('part4', t.id))
+    expect(at({ done: part4, last: { part: 'part4', topic: 'rag' } })).toBe('/part1#conventions')
+    const all = parts.flatMap((p) => p.topics.map((t) => topicKey(p.id, t.id)))
+    expect(at({ done: all, last })).toBe('/part1#conventions')
+    expect(at({ done: [], last: { part: 'part9', topic: 'x' } })).toBeNull()
+  })
+
+  it('preselects the install command for the visitor system', () => {
+    expect(defaultInstaller('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe('windows')
+    expect(defaultInstaller('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')).toBe('unix')
+    expect(defaultInstaller()).toBe('unix')
   })
 
   it('links parts in order', () => {

@@ -27,10 +27,11 @@ const activeDone = computed(() => progress.isDone(part.id, active.value))
 watch(() => route.hash, (hash) => { active.value = resolveTopic(part, hash) })
 watch(active, (id) => progress.visit(part.id, id), { immediate: true })
 
-function select(id, { focus = false, scroll = false } = {}) {
+function select(id, { focus = false, scroll = false, push = false } = {}) {
   if (id !== active.value) {
     active.value = id
-    router.replace({ hash: '#' + id })
+    const to = { hash: '#' + id }
+    push ? router.push(to) : router.replace(to)
   }
   nextTick(() => {
     if (focus) tabRefs.value[id]?.focus()
@@ -71,8 +72,9 @@ function onGlobalKeydown(event) {
   }
 }
 
+// A step forward in the course, so Back returns to the topic just read.
 function goNextTopic() {
-  if (nextTopic.value) select(nextTopic.value.id, { scroll: true })
+  if (nextTopic.value) select(nextTopic.value.id, { scroll: true, push: true })
 }
 
 onMounted(() => window.addEventListener('keydown', onGlobalKeydown))
@@ -112,7 +114,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
       <div
         role="tablist"
         :aria-label="`Part ${part.n} 주제`"
-        class="grid grid-cols-2 gap-3 lg:grid-cols-4"
+        class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
         @keydown="onTabKeydown"
       >
         <button
@@ -125,20 +127,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
           :aria-selected="active === topic.id"
           :aria-controls="`panel-${part.id}`"
           :tabindex="active === topic.id ? 0 : -1"
-          class="key !flex-col !items-start !justify-start min-h-[92px] w-full px-4 pb-4 pt-3 text-left lg:min-h-[132px]"
+          class="key !flex-col !items-start !justify-start !gap-0 min-h-[76px] w-full px-4 pb-3.5 pt-3 text-left max-sm:pl-11 lg:min-h-[132px]"
           :class="active === topic.id ? 'key-mod is-pressed' : ''"
           @click="select(topic.id)"
         >
-          <span class="flex w-full items-center justify-between">
-            <span class="legend" :class="active === topic.id ? 'text-enter' : 'text-ink-mute'">{{ i + 1 }}</span>
-            <span v-if="progress.isDone(part.id, topic.id)" class="flex items-center gap-1 text-sm font-medium" :class="active === topic.id ? 'text-mod-legend' : 'text-ink-mute'">
+          <span class="flex w-full items-center justify-between max-sm:contents">
+            <span class="legend max-sm:absolute max-sm:left-4 max-sm:top-3" :class="active === topic.id ? 'text-enter' : 'text-ink-mute'">{{ i + 1 }}</span>
+            <span v-if="progress.isDone(part.id, topic.id)" class="flex items-center gap-1 text-sm font-medium max-sm:absolute max-sm:right-4 max-sm:top-3" :class="active === topic.id ? 'text-mod-legend' : 'text-ink-mute'">
               <svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.5 3 3 7-7" /></svg>
               완료
             </span>
           </span>
-          <span class="mt-2 text-[0.9375rem] font-bold leading-snug tracking-[-0.01em]">{{ topic.title }}</span>
+          <span class="text-base font-bold leading-snug tracking-[-0.01em] sm:mt-2">{{ topic.title }}</span>
           <span
-            class="mt-1.5 hidden text-sm font-normal leading-snug lg:block"
+            class="mt-1 text-sm font-normal leading-snug sm:mt-1.5"
             :class="active === topic.id ? 'text-mod-legend' : 'text-ink-mute'"
           >{{ topic.summary }}</span>
         </button>
@@ -180,19 +182,24 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
         <button
           v-if="nextTopic"
           type="button"
-          class="key key-mod min-h-[48px] px-5 text-[0.9375rem]"
+          class="key key-enter min-h-[56px] px-6 text-base font-bold"
           @click="goNextTopic"
         >
           다음 주제: {{ nextTopic.title }}
-          <svg aria-hidden="true" viewBox="0 0 16 16" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4v6a2 2 0 0 1-2 2H4m3-3-3 3 3 3" /></svg>
         </button>
+        <router-link v-else-if="next" :to="next.path" class="key key-enter min-h-[56px] px-6 text-base font-bold">
+          다음 파트: {{ next.title }}
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4v6a2 2 0 0 1-2 2H4m3-3-3 3 3 3" /></svg>
+        </router-link>
       </div>
       <p v-if="!progress.persistent" class="mt-4 text-sm text-ink-mute">
         이 브라우저는 저장소 사용이 막혀 있어 학습 기록이 이번 방문에만 유지됩니다.
       </p>
     </section>
 
-    <slot name="after" />
+    <!-- The course ending belongs to the last topic only, or it reads as the next step. -->
+    <slot v-if="!nextTopic" name="after" />
 
     <!-- Part pager -->
     <nav aria-label="파트 이동" class="mt-14 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -203,20 +210,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
         <svg aria-hidden="true" viewBox="0 0 16 16" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13 8H3M7 4 3 8l4 4" /></svg>
         {{ prev ? `Part ${prev.n}: ${prev.title}` : '홈으로' }}
       </router-link>
-      <router-link
-        v-if="next"
-        :to="next.path"
-        class="key key-enter min-h-[56px] px-6 text-base font-bold"
-      >
+      <router-link v-if="next && nextTopic" :to="next.path" class="key min-h-[52px] px-5 text-[0.9375rem]">
         Part {{ next.n }}: {{ next.title }}
-        <svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4v6a2 2 0 0 1-2 2H4m3-3-3 3 3 3" /></svg>
-      </router-link>
-      <router-link
-        v-else
-        to="/"
-        class="key min-h-[52px] px-5 text-[0.9375rem]"
-      >
-        홈으로 돌아가기
+        <svg aria-hidden="true" viewBox="0 0 16 16" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
       </router-link>
     </nav>
   </div>

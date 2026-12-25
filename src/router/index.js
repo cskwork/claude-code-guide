@@ -7,11 +7,12 @@ import Part4 from '../views/Part4.vue'
 import NotFound from '../views/NotFound.vue'
 import Reference from '../views/Reference.vue'
 import Starter from '../views/Starter.vue'
+import Adopt from '../views/Adopt.vue'
 import { parts, tools } from '../data/curriculum.js'
 import { pageTitle } from './titles.js'
 
 const partViews = { part1: Part1, part2: Part2, part3: Part3, part4: Part4 }
-const toolViews = { reference: Reference, starter: Starter }
+const toolViews = { reference: Reference, starter: Starter, adopt: Adopt }
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -21,8 +22,10 @@ const routes = [
 ]
 
 // Hashes on part pages name topics, not elements: switching topics must not jump the page.
+// Everywhere else a hash is a section to scroll to.
 export function scrollBehavior(to, from, savedPosition) {
   if (savedPosition) return savedPosition
+  if (to.hash && !to.meta?.part) return { el: to.hash, top: 88 }
   if (from && to.path === from.path) return false
   return { top: 0 }
 }
