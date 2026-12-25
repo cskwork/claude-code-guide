@@ -7,6 +7,8 @@
 // tests/content.test.js checks every flag, slash command, hook event and setting used here
 // against src/data/reference.js.
 
+import { STACKS, hookExamples } from '../domain/starterKit.js'
+
 const claudeMd = `# 주문 API
 
 ## 명령어
@@ -99,49 +101,6 @@ $ARGUMENTS 의 API 코드를 다음 기준으로 리뷰해줘.
 
 문제마다 파일, 줄 번호, 수정 방법을 표로 정리해줘.`
 
-const hookSettings = `{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \\"$CLAUDE_PROJECT_DIR\\"/.claude/hooks/protect-files.sh"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "f=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \\"$f\\""
-          }
-        ]
-      }
-    ]
-  }
-}`
-
-const protectScript = `#!/bin/bash
-INPUT=$(cat)
-FILE_PATH=$(echo "$INPUT" | jq -er '.tool_input.file_path // ""') || {
-  echo "차단: 훅 입력을 읽을 수 없습니다" >&2
-  exit 2
-}
-
-for pattern in ".env" "package-lock.json" ".git/"; do
-  if [[ "$FILE_PATH" == *"$pattern"* ]]; then
-    echo "차단: $FILE_PATH 은(는) 보호된 파일입니다 ($pattern)" >&2
-    exit 2
-  fi
-done
-
-exit 0`
-
 const pluginManifest = `{
   "name": "team-backend",
   "description": "백엔드 팀이 함께 쓰는 리뷰 스킬과 품질 훅",
@@ -172,8 +131,8 @@ export const TOPIC_EXAMPLES = {
   'part1/conventions': {
     docs: [{ title: 'Claude가 프로젝트를 기억하는 방법', page: 'memory' }],
     examples: [
-      { kind: 'prompt', label: '초안 만들기', code: '/init' },
-      { kind: 'file', label: 'CLAUDE.md 예제', file: 'CLAUDE.md', code: claudeMd }
+      { kind: 'prompt', label: '1. 초안 만들기', code: '/init' },
+      { kind: 'file', label: '2. 이 예제를 참고해서 고치기', file: 'CLAUDE.md', code: claudeMd }
     ]
   },
   'part1/planning': {
@@ -281,11 +240,9 @@ export const TOPIC_EXAMPLES = {
       { title: '훅으로 작업 자동화하기', page: 'hooks-guide' },
       { title: '훅 레퍼런스', page: 'hooks' }
     ],
-    examples: [
-      { kind: 'file', label: '훅 등록', file: '.claude/settings.json', code: hookSettings },
-      { kind: 'file', label: '보호할 파일 검사', file: '.claude/hooks/protect-files.sh', code: protectScript },
-      { kind: 'prompt', label: '등록된 훅 확인', code: '/hooks' }
-    ]
+    examples: hookExamples(STACKS[0].id),
+    // Hooks run the project's own tools, so the reader picks a stack.
+    examplesFor: hookExamples
   },
   'part4/template': {
     docs: [{ title: '플러그인 만들기', page: 'plugins/create' }],

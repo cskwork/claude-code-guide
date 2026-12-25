@@ -11,10 +11,10 @@ const skillIdeas = [
 ]
 
 const hookEvents = [
+  { name: 'Stop', when: 'Claude가 응답을 마칠 때', use: '테스트가 실패하면 작업을 이어서 하게 합니다.' },
   { name: 'PreToolUse', when: '도구를 실행하기 직전', use: '위험한 명령이나 보호할 파일의 수정을 막습니다.' },
   { name: 'PostToolUse', when: '도구 실행이 성공한 뒤', use: '수정한 파일을 포맷팅합니다.' },
-  { name: 'UserPromptSubmit', when: '프롬프트를 처리하기 전', use: '비밀 정보가 있는지 검사하거나 맥락을 추가합니다.' },
-  { name: 'Stop', when: 'Claude가 응답을 마칠 때', use: '테스트가 실패하면 작업을 이어서 하게 합니다.' }
+  { name: 'UserPromptSubmit', when: '프롬프트를 처리하기 전', use: '비밀 정보가 있는지 검사하거나 맥락을 추가합니다.' }
 ]
 </script>
 
@@ -44,7 +44,7 @@ const hookEvents = [
             직접 비교한 뒤에 도입하세요.
           </p>
           <Tip label="주의" tone="warn">
-            벡터 검색을 연결하면 소스 코드 일부가 외부 임베딩 서비스와 데이터베이스로 전송됩니다. 회사의 보안 정책을 먼저 확인하세요.
+            벡터 검색을 연결하면 소스 코드 일부가 외부 임베딩 서비스와 데이터베이스로도 전송됩니다. 회사의 보안 정책을 먼저 확인하세요. Claude Code가 기본으로 보내는 데이터는 <router-link to="/adopt#data" class="font-semibold text-ink underline underline-offset-4">팀 도입 검토</router-link>에 정리했습니다.
           </Tip>
         </TopicPanel>
       </div>
@@ -95,6 +95,9 @@ const hookEvents = [
             <li>도구 이름과 파일 경로는 표준 입력으로 JSON 형태로 전달됩니다. 예제는 <code class="inline-code">jq</code>로 읽습니다.</li>
             <li>PreToolUse 훅이 종료 코드 <strong class="font-semibold text-ink">2</strong>로 끝나야 실행이 차단됩니다. 종료 코드 1은 오류로 기록될 뿐 실행을 막지 않습니다.</li>
           </ul>
+          <Tip label="저장할 때 검사">
+            이 주제의 예제는 Claude가 파일을 수정하거나 작업을 끝낼 때 실행됩니다. 사람이 에디터에서 저장할 때는 실행되지 않으므로, 그때 검사하려면 에디터의 저장 시 실행 기능을 사용하세요.
+          </Tip>
           <Tip label="git 훅과 구분">
             커밋 전에 검사하는 <code class="inline-code">pre-commit</code>은 Claude Code 이벤트가 아니라 git의 기능입니다. 사람이 하는 커밋까지 막으려면 git 훅과 CI를 함께 사용하세요.
           </Tip>

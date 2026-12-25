@@ -8,15 +8,17 @@ There is no backend. The only runtime state is the reader's progress, which live
 | Module | Path | Responsibility |
 |---|---|---|
 | Entry | `index.html`, `src/main.js` | Meta/OG tags, hero image preload, fonts (Pretendard, JetBrains Mono), mounts the app with the router |
-| Router | `src/router/index.js` | Routes `/`, `/part1`–`/part4`, catch-all 404. `scrollBehavior` returns `false` for same-path navigation (a hash change), otherwise restores or scrolls to top. `afterEach` sets `document.title` from `src/router/titles.js` |
-| Curriculum | `src/data/curriculum.js` | 4 parts × 4 topics (id, title, summary), `SITE_NAME`, `SOURCE_URL`, `tools`, `topicKey`, `findTopic`, `resolveTopic`, `neighbours`, `getPart`, `totalTopics` |
+| Router | `src/router/index.js` | Routes `/`, `/part1`–`/part4`, catch-all 404. `scrollBehavior` returns `false` for a topic change (a hash on a part page), scrolls to the section for a hash elsewhere, otherwise restores or scrolls to top. `afterEach` sets `document.title` from `src/router/titles.js` |
+| Curriculum | `src/data/curriculum.js` | 4 parts × 4 topics, easy to advanced (id, title, summary, search keywords), `SITE_NAME`, `SOURCE_URL`, `tools`, `topicKey`, `findTopic`, `resolveTopic`, `resumeTopic`, `neighbours`, `getPart`, `totalTopics` |
 | Examples | `src/data/examples.js` | Copy-ready examples (`shell`, `prompt`, `file`) and official sources per `part/topic` |
 | Dictionary | `src/data/reference.js`, `src/domain/referenceSearch.js`, `src/views/Reference.vue` | Entries, pure search and ranking, page with shareable `?q=&kind=` |
-| Starter kit | `src/domain/starterKit.js`, `src/composables/useStarterChoices.js`, `src/views/Starter.vue` | Pure file generation, saved choices (`ccg:starter:v1`), form and preview |
+| Adoption review | `src/data/adopt.js`, `src/views/Adopt.vue` | Benefits, risks with a way to reduce each, first steps, copyable summary |
+| Search guides | `src/data/guides.js` | Lessons and adoption notes that `/reference` searches together with the dictionary |
+| Starter kit | `src/domain/starterKit.js`, `src/composables/useStarterChoices.js`, `src/views/Starter.vue` | Pure file generation, saved choices and open file (`ccg:starter:v1`), form and preview that opens the file an option changes. `hookExamples(stack)` also feeds the hooks lesson. `?stack=` and `?on=` preset the form |
 | Docs check | `scripts/check-docs.mjs`, `src/domain/docsCheck.js` | Compares the dictionary with the official Markdown pages |
 | Shell | `src/App.vue` | `/` shortcut to the dictionary, focus moves to the content after navigation, skip link, header nav built from `parts`, mobile menu, footer with source link |
-| Home | `src/views/Home.vue` | Install steps, roadmap from `parts`, per-part done counts, "continue where you left off" card from `progress.state.last`, reset with confirm |
-| Part layout | `src/components/PartLayout.vue` | Topic "keys" (a tablist), active topic from `route.hash`, `router.replace({ hash })` on select, arrow/Home/End keys inside the tablist, number keys 1–4 globally (ignored in inputs, with modifiers or during IME composition), done toggle, next-topic button, prev/next part pager |
+| Home | `src/views/Home.vue` | Install steps (`#start`), roadmap from `parts`, per-part done counts, "continue where you left off" card from `progress.state.last`, reset with confirm |
+| Part layout | `src/components/PartLayout.vue` | Topic "keys" (a tablist), active topic from `route.hash`, `router.replace({ hash })` on select, arrow/Home/End keys inside the tablist, number keys 1–4 globally (ignored in inputs, with modifiers or during IME composition), done toggle, one yellow key to the next topic (or the next part on the last topic), prev/next part pager |
 | Part views | `src/views/Part1.vue`–`Part4.vue` | Topic content. Each panel is `v-show="active === '<topic id>'"` inside `PartLayout`'s slot, laid out by `TopicPanel` with the topic's examples beside it |
 | Code block | `src/components/CodeBlock.vue` | Renders an example with its destination (terminal, prompt, file path) and a copy button with idle/copied/failed states |
 | Copy helper | `src/composables/copyText.js` | `navigator.clipboard.writeText`, then a hidden textarea with `execCommand('copy')`. Returns `true`/`false` and never throws |
@@ -34,7 +36,7 @@ There is no backend. The only runtime state is the reader's progress, which live
 
 ### Switching topics
 
-`select(id)` calls `router.replace({ hash: '#' + id })`. Because the path is unchanged, `scrollBehavior` returns `false`, so the page does not jump to an element. The `route.hash` watcher updates `active`.
+`select(id)` calls `router.replace({ hash: '#' + id })`. Because the path is unchanged and belongs to a part, `scrollBehavior` returns `false`, so the page does not jump to an element. The `route.hash` watcher updates `active`.
 
 ### Marking a topic done
 
@@ -68,7 +70,7 @@ There are no runtime network calls. External links go to the source blog (`SOURC
 
 ## Build, test, deploy
 
-- `npm run build` → `dist/` (one JS chunk, about 215 KB / 78 KB gzip, measured 2026-12-24)
+- `npm run build` → `dist/` (one JS chunk, about 235 KB / 83 KB gzip, measured 2026-12-25)
 - `npm test` → Vitest over `tests/*.test.js`
 - CI: `.github/workflows/ci.yml` runs `npm ci`, `npm test` and `npm run build` on pull requests and on pushes to `main`
 - Deploy: Vercel builds from git. The deploy configuration lives outside this repository, except for `vercel.json`

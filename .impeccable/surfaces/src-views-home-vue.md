@@ -21,7 +21,7 @@ OWN-WORLD: A custom mechanical keyboard colorway on a light aluminium case. Case
 
 STORY: The reader sees the whole path as a keyboard, knows where they stopped (homing bump), presses a topic key, copies its example with a Copy key, and presses Enter to go to the next part.
 
-FIRST VIEWPORT: Left 7 columns: no kicker; headline "Claude Code로 생산성 5배 올리기" at clamp(40px,6vw,76px), one-paragraph lede, primary yellow Enter-key button "학습 시작하기" / "이어서 학습하기" plus secondary alpha key "원본 블로그 보기". Right 5 columns: generated key-art of the keyboard colorway. Below the fold edge: the four-row roadmap keyboard, each row a part with its four topic keycaps.
+FIRST VIEWPORT: Left 7 columns: no kicker; headline "Claude Code로 생산성 5배 올리기" at clamp(40px,6vw,76px), one-paragraph lede, primary yellow Enter-key button "설치부터 시작하기" (to the install steps) / "이어서 학습하기" plus secondary alpha key "이미 설치했다면 첫 수업으로" / "설치 방법 보기", then a text link to `/adopt` for team leads and the source blog link in the note. Right 5 columns: generated key-art of the keyboard colorway. Below the fold edge: the install steps ending in the first lesson, then the four-row roadmap keyboard, each row a part with its four topic keycaps.
 
 FORM: Mechanical keyboard keycap set; candidate 5 of 7 on the ordered list (1 man page, 2 Seoul subway map, 3 exam workbook, 4 git graph, 5 keycap set, 6 field notebook, 7 slide deck); seed key baab9841. Signature interaction: topic tabs are keycaps that physically depress when active and respond to number keys 1-4; a homing bump marks the last-read topic.
 Raise from cutting-bench select rail: state is a mark, not a hue (done = legend check, where you stopped = homing bump), persisted and re-flagged on return.

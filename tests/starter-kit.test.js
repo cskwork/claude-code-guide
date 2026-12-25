@@ -2,14 +2,20 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, it, expect } from 'vitest'
-import { DEFAULT_CHOICES, NAME_LIMIT, STACKS, buildStarterKit, parseChoices, toInstallScript } from '../src/domain/starterKit.js'
+import { afterAll, describe, it, expect } from 'vitest'
+import { DEFAULT_CHOICES, NAME_LIMIT, STACKS, buildStarterKit, changedLines, hookExamples, parseChoices, parseOn, toInstallScript } from '../src/domain/starterKit.js'
+import { PILOT_OPTIONS, RISKS } from '../src/data/adopt.js'
 import { REFERENCE } from '../src/data/reference.js'
 import { STARTER_KEY, loadChoices } from '../src/composables/useStarterChoices.js'
 
-const everything = (stack, name = '주문 API') => ({ stack, name, protect: true, format: true, verify: true, review: true })
+const everything = (stack, name = '주문 API') => ({ stack, name, protect: true, approve: true, format: true, verify: true, review: true })
 const content = (files, path) => files.find((f) => f.path === path)?.content
-const tempDir = () => mkdtempSync(join(tmpdir(), 'ccg-'))
+const tempDirs = []
+const tempDir = () => {
+  tempDirs.push(mkdtempSync(join(tmpdir(), 'ccg-')))
+  return tempDirs.at(-1)
+}
+afterAll(() => tempDirs.forEach((dir) => rmSync(dir, { recursive: true, force: true })))
 
 describe('parseChoices', () => {
   it('completes missing, malformed or outdated data', () => {
@@ -31,6 +37,43 @@ describe('parseChoices', () => {
   })
 })
 
+describe('preview of a changed option', () => {
+  const settings = (choices) => content(buildStarterKit({ ...DEFAULT_CHOICES, ...choices }), '.claude/settings.json')
+  const marked = (before, after) => {
+    const r = changedLines(before, after)
+    return r && after.split('\n').slice(r.from, r.to + 1).join('\n')
+  }
+
+  it('marks only the lines the option added', () => {
+    const hooks = marked(settings({ format: true }), settings({ format: true, verify: true }))
+    expect(hooks).toContain('"Stop"')
+    expect(hooks).not.toContain('PostToolUse')
+    expect(marked(settings({}), settings({}))).toBeNull()
+  })
+
+  it('keeps the open file across reloads and drops an unknown one', () => {
+    expect(parseChoices({ file: '.claude/settings.json' }).file).toBe('.claude/settings.json')
+    expect(parseChoices({ file: '/etc/passwd' }).file).toBe('CLAUDE.md')
+  })
+
+  it('reads options from a link and ignores unknown names', () => {
+    expect(parseOn('verify,format,rm')).toEqual(['format', 'verify'])
+    expect(parseOn(undefined)).toEqual([])
+    expect(parseOn(['verify', 'x'])).toEqual(['verify'])
+  })
+})
+
+describe('hooks lesson', () => {
+  it.each(STACKS.map((s) => [s.id, s.test]))('runs the tests of %s and shows every script it registers', (id, test) => {
+    const examples = hookExamples(id)
+    const code = (file) => examples.find((e) => e.file === file)?.code
+    const registered = code('.claude/settings.json')
+    expect(Object.keys(JSON.parse(registered).hooks).sort()).toEqual(['PostToolUse', 'PreToolUse', 'Stop'])
+    for (const [path] of registered.matchAll(/\.claude\/hooks\/[\w-]+\.sh/g)) expect(code(path), path).toBeTruthy()
+    expect(code('.claude/hooks/verify.sh')).toContain(test)
+  })
+})
+
 describe('buildStarterKit', () => {
   it.each(STACKS.map((s) => s.id))('writes valid settings with known hook events for %s', (stack) => {
     const files = buildStarterKit(everything(stack))
@@ -43,12 +86,27 @@ describe('buildStarterKit', () => {
   })
 
   it('leaves out what was not chosen', () => {
-    const files = buildStarterKit({ stack: 'go', name: '', protect: false, format: false, verify: false, review: false })
+    const files = buildStarterKit({ stack: 'go', name: '', protect: false, approve: false, format: false, verify: false, review: false })
     expect(files.map((f) => f.path)).toEqual(['CLAUDE.md', '.claude/settings.json'])
     const settings = JSON.parse(content(files, '.claude/settings.json'))
     expect(settings).not.toHaveProperty('hooks')
     expect(settings.permissions).not.toHaveProperty('deny')
+    expect(settings.permissions).not.toHaveProperty('defaultMode')
     expect(content(files, 'CLAUDE.md')).toMatch(/^# 프로젝트 이름\n/)
+  })
+})
+
+describe('settings linked from the adoption page', () => {
+  it.each(STACKS.map((s) => s.id))('contain what the page recommends, for %s', (stack) => {
+    const on = Object.fromEntries(parseOn(PILOT_OPTIONS).map((id) => [id, true]))
+    const files = buildStarterKit({ stack, ...on })
+    const { permissions, hooks } = JSON.parse(content(files, '.claude/settings.json'))
+    const [, mode] = RISKS.find((r) => r.id === 'mistakes').reduce.match(/permissions\.defaultMode를 (\w+)로/)
+    expect(permissions.defaultMode).toBe(mode)
+    expect(mode).toBe('default')
+    expect(permissions.deny).toContain('Read(.env)')
+    expect(hooks.Stop).toHaveLength(1)
+    expect(toInstallScript(files)).toContain('"defaultMode": "default"')
   })
 })
 
@@ -148,5 +206,12 @@ describe.runIf(hasJq)('generated hooks', () => {
       expect(spawnSync('bash', ['-c', command], { env, input: JSON.stringify({ tool_input: { file_path: file } }) }).status).toBe(0)
     }
     expect(readFileSync(join(dir, 'log'), 'utf8')).toBe('a b.go\n')
+  })
+
+  it('stops an edit of a protected file and lets others through', () => {
+    const script = hookExamples('spring').find((e) => e.file.endsWith('protect-files.sh')).code
+    const edit = (path) => spawnSync('bash', ['-c', script], { input: JSON.stringify({ tool_input: { file_path: path } }), encoding: 'utf8' })
+    expect(edit('/app/.env').status).toBe(2)
+    expect(edit('/app/src/Main.java').status).toBe(0)
   })
 })

@@ -53,16 +53,24 @@ export const STACKS = [
   }
 ]
 
+const SETTINGS = '.claude/settings.json'
+const VERIFY = '.claude/hooks/verify.sh'
+const PROTECT = '.claude/hooks/protect-files.sh'
+const SKILL = '.claude/skills/api-review/SKILL.md'
+
+// `file` is where the option shows up, so the page can open it.
 export const OPTIONS = [
-  { id: 'protect', label: '비밀 파일 보호', desc: '.env와 secrets 폴더를 Claude의 파일 도구가 읽거나 수정하지 못하게 합니다. .env.example도 함께 막힙니다.' },
-  { id: 'format', label: '수정할 때 자동 포맷팅', desc: 'Claude가 파일을 수정할 때마다 포맷터를 실행합니다.' },
-  { id: 'verify', label: '끝내기 전에 테스트', desc: '코드가 바뀐 상태에서 테스트가 실패하면 Claude가 작업을 이어서 고치게 합니다.' },
-  { id: 'review', label: 'API 리뷰 스킬', desc: '/api-review로 팀 기준에 맞춰 리뷰하는 명령을 추가합니다.' }
+  { id: 'protect', file: SETTINGS, label: '비밀 파일 보호', desc: '.env와 secrets 폴더를 Claude의 파일 도구가 읽거나 수정하지 못하게 합니다. .env.example도 함께 막힙니다.' },
+  { id: 'approve', file: SETTINGS, label: '수정과 명령을 사람이 승인', desc: '터미널 세션을 auto 모드 대신 승인을 받는 모드로 시작합니다. 허용 목록에 있는 테스트와 빌드 명령은 묻지 않고 실행합니다. VS Code 확장은 저장소의 이 설정을 읽지 않으므로, 팀원마다 VS Code 사용자 설정에서 claudeCode.initialPermissionMode를 default로 정해야 합니다.' },
+  { id: 'format', file: SETTINGS, label: '수정할 때 자동 포맷팅', desc: 'Claude가 파일을 수정할 때마다 포맷터를 실행합니다.' },
+  { id: 'verify', file: SETTINGS, label: '끝내기 전에 테스트', desc: '코드가 바뀐 상태에서 테스트가 실패하면 Claude가 작업을 이어서 고치게 합니다.' },
+  { id: 'review', file: SKILL, label: 'API 리뷰 스킬', desc: '/api-review로 팀 기준에 맞춰 리뷰하는 명령을 추가합니다.' }
 ]
 
 export const NAME_LIMIT = 60
 
-export const DEFAULT_CHOICES = { stack: 'spring', name: '', protect: true, format: false, verify: false, review: true }
+// `file` is the generated file open in the preview.
+export const DEFAULT_CHOICES = { stack: 'spring', name: '', protect: true, approve: false, format: false, verify: false, review: true, file: 'CLAUDE.md' }
 
 const stackById = (id) => STACKS.find((s) => s.id === id)
 
@@ -71,13 +79,23 @@ export function parseChoices(raw) {
   const data = raw && typeof raw === 'object' ? raw : {}
   const choices = {
     stack: stackById(data.stack) ? data.stack : DEFAULT_CHOICES.stack,
-    name: typeof data.name === 'string' ? data.name.replace(/\s+/g, ' ').slice(0, NAME_LIMIT) : ''
+    name: typeof data.name === 'string' ? data.name.replace(/\s+/g, ' ').slice(0, NAME_LIMIT) : '',
+    file: ['CLAUDE.md', SETTINGS, VERIFY, SKILL].includes(data.file) ? data.file : DEFAULT_CHOICES.file
   }
   for (const { id } of OPTIONS) choices[id] = typeof data[id] === 'boolean' ? data[id] : DEFAULT_CHOICES[id]
   return choices
 }
 
+// "?on=format,verify" switches options on; unknown names are ignored.
+export function parseOn(value) {
+  const ids = String((Array.isArray(value) ? value[0] : value) ?? '').split(',')
+  return OPTIONS.map((o) => o.id).filter((id) => ids.includes(id))
+}
+
 const command = (cmd) => ({ hooks: [{ type: 'command', command: cmd }] })
+const protectHook = () => ({ matcher: 'Edit|Write', ...command('bash "$CLAUDE_PROJECT_DIR"/.claude/hooks/protect-files.sh') })
+const formatHook = (stack) => ({ matcher: 'Edit|Write', ...command(`f=$(jq -r '.tool_input.file_path') && ${stack.format}`) })
+const verifyHook = () => command('bash "$CLAUDE_PROJECT_DIR"/.claude/hooks/verify.sh')
 
 function claudeMd(stack, choices) {
   const lines = [
@@ -112,12 +130,14 @@ function settingsJson(stack, choices) {
     // Bare names follow gitignore rules, so they match at any depth.
     settings.permissions.deny = ['.env', '.env.*', 'secrets/**'].flatMap((p) => [`Read(${p})`, `Edit(${p})`])
   }
+  // Without it, terminal sessions start in auto mode. A project file may set every mode except auto and bypassPermissions.
+  if (choices.approve) settings.permissions.defaultMode = 'default'
   const hooks = {}
   if (choices.format) {
-    hooks.PostToolUse = [{ matcher: 'Edit|Write', ...command(`f=$(jq -r '.tool_input.file_path') && ${stack.format}`) }]
+    hooks.PostToolUse = [formatHook(stack)]
   }
   if (choices.verify) {
-    hooks.Stop = [command('bash "$CLAUDE_PROJECT_DIR"/.claude/hooks/verify.sh')]
+    hooks.Stop = [verifyHook()]
   }
   if (Object.keys(hooks).length) settings.hooks = hooks
   return JSON.stringify(settings, null, 2) + '\n'
@@ -145,6 +165,34 @@ fi
 `
 }
 
+const PROTECT_SCRIPT = `#!/bin/bash
+INPUT=$(cat)
+FILE_PATH=$(echo "$INPUT" | jq -er '.tool_input.file_path // ""') || {
+  echo "차단: 훅 입력을 읽을 수 없습니다" >&2
+  exit 2
+}
+
+for pattern in ".env" "secrets/" ".git/"; do
+  if [[ "$FILE_PATH" == *"$pattern"* ]]; then
+    echo "차단: $FILE_PATH 은(는) 보호된 파일입니다 ($pattern)" >&2
+    exit 2
+  fi
+done
+
+exit 0`
+
+// The hooks lesson for one stack: a settings file and the two scripts it runs.
+export function hookExamples(stackId) {
+  const stack = stackById(stackId)
+  const hooks = { Stop: [verifyHook()], PostToolUse: [formatHook(stack)], PreToolUse: [protectHook()] }
+  return [
+    { kind: 'file', label: '1. 훅 등록', file: SETTINGS, code: JSON.stringify({ hooks }, null, 2) },
+    { kind: 'file', label: '2. 끝내기 전에 테스트', file: VERIFY, code: verifyScript(stack).trimEnd() },
+    { kind: 'file', label: '3. 보호할 파일 검사', file: PROTECT, code: PROTECT_SCRIPT },
+    { kind: 'prompt', label: '등록된 훅 확인', code: '/hooks' }
+  ]
+}
+
 const REVIEW_SKILL = `---
 name: api-review
 description: API 엔드포인트를 팀 기준으로 리뷰한다.
@@ -168,11 +216,24 @@ export function buildStarterKit(rawChoices) {
   const stack = stackById(choices.stack)
   const files = [
     { path: 'CLAUDE.md', desc: '세션마다 읽는 프로젝트 지침입니다. 구조와 규칙을 실제 저장소에 맞게 고치세요.', content: claudeMd(stack, choices) },
-    { path: '.claude/settings.json', desc: '팀이 함께 쓰는 권한과 훅 설정입니다.', content: settingsJson(stack, choices) }
+    { path: SETTINGS, desc: '팀이 함께 쓰는 권한과 훅 설정입니다.', content: settingsJson(stack, choices) }
   ]
-  if (choices.verify) files.push({ path: '.claude/hooks/verify.sh', desc: 'Claude가 응답을 마칠 때 테스트를 실행합니다. git에 변경 사항이 없으면 건너뛰고, git 저장소가 아니면 매번 실행합니다.', content: verifyScript(stack) })
-  if (choices.review) files.push({ path: '.claude/skills/api-review/SKILL.md', desc: '/api-review로 실행하는 리뷰 지침입니다.', content: REVIEW_SKILL })
+  if (choices.verify) files.push({ path: VERIFY, desc: 'Claude가 응답을 마칠 때 테스트를 실행합니다. git에 변경 사항이 없으면 건너뛰고, git 저장소가 아니면 매번 실행합니다.', content: verifyScript(stack) })
+  if (choices.review) files.push({ path: SKILL, desc: '/api-review로 실행하는 리뷰 지침입니다.', content: REVIEW_SKILL })
   return files
+}
+
+// First and last line (0-based) that differ after a change, or null. A comma added to the line before does not count.
+export function changedLines(before, after) {
+  const clean = (text) => text.split('\n').map((l) => l.replace(/,$/, ''))
+  const a = clean(before)
+  const b = clean(after)
+  let from = 0
+  while (from < b.length && from < a.length && a[from] === b[from]) from++
+  let tail = 0
+  while (tail < b.length - from && tail < a.length - from && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++
+  const to = b.length - 1 - tail
+  return to >= from ? { from, to } : null
 }
 
 export const needsJq = (choices) => Boolean(choices.format || choices.verify)

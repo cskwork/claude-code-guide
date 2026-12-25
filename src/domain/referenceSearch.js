@@ -46,3 +46,19 @@ export function parseSearchQuery(query, kinds) {
     kind: kinds.some((k) => k.id === kind) ? kind : null
   }
 }
+
+// Lessons and adoption notes for a query: every word must appear, title matches first.
+export function searchGuides(guides, query) {
+  const q = normalize(query)
+  if (!q) return []
+  const words = q.split(' ')
+  const has = (text) => words.every((w) => normalize(text).includes(w))
+  return guides
+    .filter((g) => has(`${g.title} ${g.desc} ${g.keywords}`))
+    .map((g, order) => ({ g, order, score: has(g.title) ? 0 : 1 }))
+    .sort((a, b) => a.score - b.score || a.order - b.order)
+    .map((r) => r.g)
+}
+
+// "/plan" or "--model" asks for a command, so the dictionary goes first; a plain word may mean a lesson.
+export const looksLikeCommand = (query) => /^([-/.]|claude\s)/.test(normalize(query))

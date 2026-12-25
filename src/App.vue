@@ -18,7 +18,7 @@ watch(() => route.path, async () => {
   focusAfterNavigation = 'main'
 })
 
-// "/" opens the command dictionary from anywhere, like the search key in many developer docs.
+// "/" opens the search from anywhere, like the search key in many developer docs.
 function onKeydown(event) {
   if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return
   const t = event.target
@@ -63,7 +63,7 @@ function isCurrent(path) {
           <span class="legend" :class="isCurrent(p.path) ? 'text-enter' : 'text-ink-mute'">{{ p.n }}</span>
           {{ p.title }}
         </router-link>
-        <span class="mx-3 text-sm text-ink-mute tabular-nums" :title="`전체 ${progress.total}개 주제 중 완료한 주제 수`">
+        <span class="mx-2 text-sm text-ink-mute tabular-nums" :title="`전체 ${progress.total}개 주제 중 완료한 주제 수`">
           완료 <strong class="font-semibold text-ink">{{ progress.doneTotal() }}</strong>/{{ progress.total }}
         </span>
         <router-link
@@ -80,7 +80,7 @@ function isCurrent(path) {
       </nav>
 
       <div class="flex items-center gap-2 xl:hidden">
-        <router-link to="/reference" class="key min-h-[44px] px-3 text-sm [--travel:2px]" aria-label="명령어 사전" :class="isCurrent('/reference') ? 'key-mod is-pressed' : ''">
+        <router-link to="/reference" class="key min-h-[44px] px-3 text-sm [--travel:2px]" aria-label="검색" :class="isCurrent('/reference') ? 'key-mod is-pressed' : ''">
           <svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5" /><path d="m13.5 13.5 3.5 3.5" /></svg>
         </router-link>
         <button
@@ -126,7 +126,10 @@ function isCurrent(path) {
           class="key min-h-[52px] !justify-start px-4 text-[0.9375rem]"
           :class="isCurrent(t.path) ? 'key-mod is-pressed' : ''"
           :aria-current="isCurrent(t.path) ? 'page' : undefined"
-        >{{ t.title }}</router-link>
+        >
+          {{ t.title }}
+          <span class="ml-auto text-sm font-normal" :class="isCurrent(t.path) ? 'text-mod-legend' : 'text-ink-mute'">{{ t.hint }}</span>
+        </router-link>
       </nav>
     </div>
   </header>
